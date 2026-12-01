@@ -527,6 +527,8 @@
               file="Source/Common/TriggerBindings.h"/>
         <FILE id="trgBnC" name="TriggerBindings.cpp" compile="1" resource="0"
               file="Source/Common/TriggerBindings.cpp"/>
+        <FILE id="trgKrH" name="TriggerKeyRouter.h" compile="0" resource="0"
+              file="Source/Common/TriggerKeyRouter.h"/>
         <FILE id="G3Jvlk" name="FileSystemInterface.h" compile="0" resource="0"
               file="Source/Common/FileSystemInterface.h"/>
         <FILE id="J64Aky" name="HelperFunctions.h" compile="0" resource="0"

@@ -47,6 +47,9 @@ public:
      */
     bool keyPressed(const juce::KeyPress& key, juce::Component*) override;
 
+    /** True for a key bound to a trigger (spec 2026-12-01-assignable-triggers): it fires its action and plays no note. */
+    std::function<bool (const juce::KeyPress& key)> isTriggerKey;
+
     /**
      * @brief Called when a key state changes (pressed/released).
      * @param isKeyDown true if a key is pressed, false if released.

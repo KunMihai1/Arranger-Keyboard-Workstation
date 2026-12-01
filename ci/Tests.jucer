@@ -169,6 +169,8 @@
               file="../tests/unit/test_stage_panel_triggers.cpp"/>
         <FILE id="TrgMid" name="test_midi_trigger_notes.cpp" compile="1" resource="0"
               file="../tests/unit/test_midi_trigger_notes.cpp"/>
+        <FILE id="TrgKey" name="test_trigger_keys.cpp" compile="1" resource="0"
+              file="../tests/unit/test_trigger_keys.cpp"/>
       </GROUP>
       <GROUP id="{B2C3D4E5-5555-6666-7777-888899990000}" name="Integration">
         <FILE id="HwMdDv" name="test_midi_device_hw.cpp" compile="1" resource="0"
@@ -709,6 +711,8 @@
               file="../Source/Common/TriggerBindings.h"/>
         <FILE id="trgBnC" name="TriggerBindings.cpp" compile="1" resource="0"
               file="../Source/Common/TriggerBindings.cpp"/>
+        <FILE id="trgKrH" name="TriggerKeyRouter.h" compile="0" resource="0"
+              file="../Source/Common/TriggerKeyRouter.h"/>
         <FILE id="G3Jvlk" name="FileSystemInterface.h" compile="0" resource="0"
               file="../Source/Common/FileSystemInterface.h"/>
         <FILE id="J64Aky" name="HelperFunctions.h" compile="0" resource="0"
