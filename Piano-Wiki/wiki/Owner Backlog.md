@@ -73,12 +73,12 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
   track picker, the styles list and the strips; messages on the stage screen); the strip's instrument list → a
   "Choose instrument · slot N" sub-page (owner: like Voices); tooltips in the Stage look (owner: dark panel + silk
   text); the chosen instrument now plays. Not done: the section-config errors and the other ~100 `AlertWindow`s
-  (later PR); `SFZLibraryUI` keeps the old `InstrumentChooserComponent`.
+  (later PR); `SFZLibraryUI` keeps the old `InstrumentChooserComponent` (gone 2026-12-01, see below).
 - ✅ **Phase 4d, the Voices page** (2026-11-26, `feat/ui-voices-page`): board `StageVoices`; panel Voices opens it
   (the call-out instrument tree goes). Instrument column (8 groups / 33 GM programs, search across groups, title-row
   Left hand / Right hand = the Part LEDs, none lit → "Choose a part" on the screen), range / split / transpose (moved
   from the "Style settings…" sub-view, which now opens this page) and the SFZ library (moved from the Settings page;
-  Remove = right-click). Not done: the old "Assigned" `AlertWindow` and the Assign / Import choosers' look (later
+  Remove = right-click). Not done (done 2026-12-01): the old "Assigned" `AlertWindow` and the Assign / Import choosers' look (later
   PR); the strips' 128-program picker (PR #67) and this page's 33-program list stay separate.
 - ✅ **Phase 4e, the Chord helper page** (2026-11-26, `feat/ui-chords-page`): board `PageChords`; search, LCD list
   "name · notes", the chosen chord with three voicings drawn on mini keyboards; a click shows and plays it. Also
@@ -142,9 +142,11 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
   keys are per MIDI keyboard. [[Assignable Triggers Flow]]. **Owner to try:** the piano half (needs a hardware keyboard).
   Fixed 2026-12-01 (`fix/controls-message-separator`, PR #99): owner's Debug launch hit JUCE's `String (const char*)`
   assertion; the view's " · " separator was a static `juce::String` from UTF-8 bytes (also shown as " Â· ").
-- 🟡 **SFZ library Assign / Import in the new look** (owner, 2026-12-01, screenshot: "old UI looking"): owner picked a
-  sub-page of the Voices page reusing the Style page's `InstrumentPicker`; Import mappings the same LCD look; the
-  "Assigned" / "Done" popups become panel-screen messages; the old `InstrumentChooserComponent` goes.
+- ✅ **SFZ library Assign / Import in the new look** (owner, 2026-12-01, screenshot: "old UI looking"; built
+  `feat/sfz-assign-subpage`): owner picked a sub-page of the Voices page — Assign reuses the Style page's
+  `InstrumentPicker`, Import mappings an LCD list of styles; the "Assigned" / "Done" / "No file" / "Nothing" popups are
+  panel-screen messages; `InstrumentChooserComponent` deleted. **Owner to try** in the live app (test plan
+  `docs/superpowers/test-plans/2026-12-01-sfz-assign-subpage.md`).
 - Design (2026-11-23): owner picked direction A "Stage" (matte charcoal
   hardware panel), revised: slim panel, bigger centred screen, beat lamps in the app's colours, every
   feature on the panel or a page, realistic keys, real knobs/faders, new smooth Dust, six instrument

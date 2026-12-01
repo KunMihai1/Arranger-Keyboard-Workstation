@@ -1,6 +1,6 @@
 {
-  "last_synced_commit": "40ab577",
-  "last_synced_branch": "fix/controls-message-separator",
+  "last_synced_commit": "495f377",
+  "last_synced_branch": "feat/sfz-assign-subpage",
   "last_synced_at": "2026-12-01",
-  "note": "Synced through 40ab577: Controls view separator decoded as UTF-8 (#99)."
+  "note": "Synced through 495f377: SFZ library Assign / Import as Voices sub-pages."
 }

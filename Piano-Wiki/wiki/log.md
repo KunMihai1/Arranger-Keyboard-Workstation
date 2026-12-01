@@ -13,6 +13,18 @@ status: evergreen
 
 Append-only. Newest entries at the TOP. Never edit past entries.
 
+## 2026-12-01 — SFZ library Assign / Import as Voices sub-pages (`feat/sfz-assign-subpage`)
+- Owner (screenshot): Assign to style track… still opened the old blue call-out list of 128 names. Owner picked a
+  sub-page over a restyled popup. Assign = the Style page's `InstrumentPicker` (marked on the lowest program the SFZ
+  plays in the open style); Import = `SfzStylePicker` (LCD list of other styles with mappings, sorted by name).
+  Exit / Esc go back to the Voices page; reopening the page closes a stale sub-page. "Assigned" / "Done" / "No file" /
+  "Nothing to import" popups → panel-screen messages. `InstrumentChooserComponent` deleted (both `.jucer`s re-saved).
+- Review (Sonnet): no defects; verified and fixed: "first" program and the style list came from unordered maps
+  (now lowest program / by name). Kept: Esc inside the focused search clears it first (as on the Style page); the
+  close after a pick runs via `callAsync`, which the runner cannot pump (manual plan step 4).
+- 6 new tests; mutating the assignment and the open-style filter fails 3 checks. unit 6470 / 0, arranger 770 / 0; app
+  builds (in-place `/t:Rebuild`, which also restored the shared PCH a redirected build had overwritten).
+
 ## 2026-12-01 — Controls view separator decoded as UTF-8 (`fix/controls-message-separator`, PR #99)
 - Owner: a Debug launch on `main` stopped in `juce::String (const char*)` (`juce_String.cpp:327`, 8-bit data > 127),
   right after the system DLLs loaded, i.e. at static init. Cause: `ControlsView.cpp` kept `andSeparator = " \xc2\xb7 "`
