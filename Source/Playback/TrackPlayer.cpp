@@ -20,6 +20,17 @@ namespace
     constexpr int    oneSequence        = 1;     // size() - oneSequence is the newest index
     constexpr int    halves             = 2;     // binary search midpoint
     constexpr int    oneEvent           = 1;
+    constexpr int    noChannel          = 0;     // juce: getChannel() of a non-channel (meta / sysex) message
+
+    /** The channel the style panel built the track's sequence on: its strip's channel, where the SFZ engine
+        loaded the strip's instrument. */
+    int sequenceChannel (const TrackEntry& entry)
+    {
+        for (int eventIndex {}; eventIndex < entry.sequence.getNumEvents(); ++eventIndex)
+            if (const int channel = entry.sequence.getEventPointer (eventIndex)->message.getChannel(); channel != noChannel)
+                return channel;
+        return noChannel;
+    }
 }
 
 MultipleTrackPlayer::MultipleTrackPlayer(std::weak_ptr<juce::MidiOutput> out): outputDevice{out}
@@ -36,29 +47,16 @@ void MultipleTrackPlayer::setTracks(const std::vector<TrackEntry>& newTracks)
 
     const double startupDelay = 0.05;  // 50 ms delay before starting playback
 
-    int melodicCount {};
-
     for (auto& trackEntry : newTracks)
     {
         juce::MidiMessageSequence filteredSeq;
-        int channel;
-        if (trackEntry.type == TrackType::Percussion)
-            channel = drumChannel;
-        else
-        {
-            channel = melodicCount + firstTrackChannel;
-            melodicCount++;
-        }
 
+        // The notes keep the channel the style panel gave them (the strip's).
         for (int eventIndex {}; eventIndex < trackEntry.sequence.getNumEvents(); ++eventIndex)
         {
             const auto& msg = trackEntry.sequence.getEventPointer(eventIndex)->message;
             if (msg.isNoteOn() || msg.isNoteOff())
-            {
-                auto modifiedMsg = msg;
-                modifiedMsg.setChannel(channel);
-                filteredSeq.addEvent(modifiedMsg);
-            }
+                filteredSeq.addEvent(msg);
         }
 
         //apply small startup delay, not in the same for so it's safer glitch wise because of pairs note on-note off
@@ -177,17 +175,12 @@ int MultipleTrackPlayer::findNextEventIndex(const juce::MidiMessageSequence& seq
 
 void MultipleTrackPlayer::syncPlaybackSettings()
 {
-    int melodicCount {};
     for (int trackIndex {}; trackIndex < currentTracks.size(); trackIndex++)
     {
         auto& track = currentTracks[trackIndex];
-        int channel;
-        if (track.type == TrackType::Percussion)
-            channel = drumChannel;
-        else {
-            channel = melodicCount + firstTrackChannel;
-            melodicCount++;
-        }
+        const int channel = sequenceChannel(track);   // where its notes play
+        if (channel == noChannel)
+            continue;   // nothing to play
         int instrument = track.instrumentAssociated;
         int volume = static_cast<int>(track.volumeAssociated);
         updatePlaybackSettings(channel, volume, instrument);

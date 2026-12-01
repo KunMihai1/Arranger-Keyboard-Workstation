@@ -61,7 +61,6 @@ void CurrentStyleComponent::removingTrack(const juce::Uuid& uuid)
             track->setNameLabel(StyleTrackJsonKeys::emptySlot);
             track->setUUID(juce::Uuid{ StyleTrackJsonKeys::noTrackId });
             track->setTypeOfTrack(StyleTrackJsonKeys::emptySlot);
-            track->setChannel(MultipleTrackPlayer::firstTrackChannel);
         }
     }
 }
@@ -78,7 +77,6 @@ void CurrentStyleComponent::removingTracks(const std::vector<juce::Uuid>& uuids)
                 track->setNameLabel(StyleTrackJsonKeys::emptySlot);
                 track->setUUID(juce::Uuid{ StyleTrackJsonKeys::noTrackId });
                 track->setTypeOfTrack(StyleTrackJsonKeys::emptySlot);
-                track->setChannel(MultipleTrackPlayer::firstTrackChannel);
                 break;
             }
         }
@@ -221,17 +219,14 @@ void CurrentStyleComponent::applyBPMchangeBeforePlayback(double userBPM, bool ap
     if (trackPlayer)
         trackPlayer->setCurrentBPM(currentTempo);
 
-    int channelCounter {};
-
     for (const auto& trackPtr : allTracks)
     {
         auto& tr = mapUuidToTrackEntry[trackPtr->getUsedID()];
         if (tr == nullptr)
             continue;
 
-        int targetChannel = (tr->type == TrackType::Percussion) ? MultipleTrackPlayer::drumChannel : (channelCounter + MultipleTrackPlayer::firstTrackChannel);
-        if (tr->type != TrackType::Percussion)
-            ++channelCounter;
+        // The strip's channel: the one the SFZ engine loaded the strip's instrument on.
+        int targetChannel = (tr->type == TrackType::Percussion) ? MultipleTrackPlayer::drumChannel : trackPtr->getChannel();
 
         // The strip's instrument is the one to play (Start sends it too): bake it in, and drop the file's own
         // program changes, which would switch the channel back to the file's sound.
@@ -448,7 +443,6 @@ void CurrentStyleComponent::loadJson(const juce::var& styleVar)
         return;
 
     auto* tracksArray = tracksVar.getArray();
-    int current = MultipleTrackPlayer::firstTrackChannel;
 
     for (int trackIndex {}; trackIndex < allTracks.size() && trackIndex < tracksArray->size(); ++trackIndex)
     {
@@ -469,17 +463,7 @@ void CurrentStyleComponent::loadJson(const juce::var& styleVar)
         juce::Uuid uuid{ uuidSTR };
         allTracks[trackIndex]->addListener(trackPlayer.get());
         auto type = trackObj->getProperty(StyleTrackJsonKeys::type);
-        allTracks[trackIndex]->setTypeOfTrack(type);
-
-        if (type == TrackTypeNames::percussion)
-        {
-            allTracks[trackIndex]->setChannel(MultipleTrackPlayer::drumChannel);
-        }
-        else
-        {
-            allTracks[trackIndex]->setChannel(current);
-            current++;
-        }
+        allTracks[trackIndex]->setTypeOfTrack(type);   // also sets the strip's channel
         allTracks[trackIndex]->setNameLabel(name);
         allTracks[trackIndex]->setVolumeSlider(volume);
         allTracks[trackIndex]->setVolumeLabel(juce::String(volume));
