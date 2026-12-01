@@ -215,7 +215,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
 | SFZ with the playback system per channel | ✅ |
 | Check MIDI in/out and audio out changes while playing | ⬜ not verified live (no SFZ library / second device here) |
 | SFZ glitch when switching instrument mid-play (load time) | ✅ (2026-12-01, `fix/sfz-free-off-audio-thread`) the old instrument's samples were freed on the audio thread (7.5 ms Release / 16.5 ms Debug in a 10.7 ms block): now freed by the message thread. Loads: 13–205 ms Release, 0.23–2 s Debug (owner's SFZs in Downloads) |
-| Arranger "sounds different" with SFZ / does it use SFZ | 🟡 doubled output ruled out; found and fixed the SFZ queue backlog (PR #33). Sound on a real SFZ library not checked |
+| Arranger "sounds different" with SFZ / does it use SFZ | ✅ 2026-12-01 (`fix/sfz-track-channels`): each strip's SFZ loads on the strip's channel, but classic play, the track player and the arranger numbered channels themselves, so a track after an empty strip (or from a saved config) played another strip's SFZ or none. Live with the owner's FingerBassYR: old build silent in both modes, new −29 dBFS in both. Before: doubled output ruled out; SFZ queue backlog fixed (PR #33) |
 | Arranger beat bar on the beat | ✅ |
 | "Notes information" for arranger notes (timestamp based) | ✅ kept as is (explained to the owner: the right-click table of a track's notes) |
 | Var 2 → Var 1 plays Fill 1 | ✅ now plays Fill 2, the fill of the variation you leave |

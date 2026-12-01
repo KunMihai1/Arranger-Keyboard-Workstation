@@ -13,6 +13,23 @@ status: evergreen
 
 Append-only. Newest entries at the TOP. Never edit past entries.
 
+## 2026-12-01 — Each track plays on its strip's channel (`fix/sfz-track-channels`)
+- Owner's TODO "arranger sounds different with SFZ". The SFZ engine loads each strip's instrument on the strip's channel;
+  classic play, `MultipleTrackPlayer` (notes and program / CC7) and the arranger numbered channels themselves (filled
+  melodic tracks 2, 3, …; a saved config as saved; solo on 2). Removing a track moved its strip to 2; a melodic pick
+  or paste into the drum strip stayed on 10.
+- Fix: a strip's channel follows its slot (`Track::setTypeOfTrack`: 1 + slot, drums 10); everything plays on it
+  (`applyBPMchangeBeforePlayback`, `MultipleTrackPlayer` keeps the sequence's channel, `applyLiveTrackSettings` moves
+  arranger tracks and their notes, also for the style built from the tracks). Channels are not saved: no migration.
+- `test_track_channels.cpp`: 5 cases, all red first. The player's renumbering was found only in the live check (the
+  first test read the sequence, not what the player sends); the test now asserts the emitted note.
+- Live (Style 4: slot 1 empty, slot 2 Bass + FingerBassYR): old build silent in classic and arranger with "No SFZ
+  loaded for instrument -1"; new build −29 dBFS in both, no notice.
+- Sonnet reviews, verified: paste sent the instrument on the old channel before the move (fixed: type first). Rejected:
+  a strip left unloaded on channel 1 (styles always save all 8 slots).
+- Not covered: a saved config track whose strip is gone keeps its saved channel; no SFZ reload after a paste.
+- unit 6453 / 0, arranger 770 / 0, integration 130 / 0 (+7 skipped).
+
 ## 2026-12-01 — Assignable triggers (`feat/assignable-triggers`)
 - Owner's idea (2026-11-23); answers today: Settings page, learn mode, a bound piano key is silent, PC defaults shipped.
   Board `StageControls` approved ("looks ok"; the hint line reworded on request). [[Assignable Triggers Flow]].
