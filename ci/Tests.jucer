@@ -153,8 +153,6 @@
               file="../tests/unit/test_arranger_stress.cpp"/>
         <FILE id="splIAo" name="test_io_helper_settings.cpp" compile="1" resource="0"
               file="../tests/unit/test_io_helper_settings.cpp"/>
-        <FILE id="splCLr" name="test_instrument_handler.cpp" compile="1" resource="0"
-              file="../tests/unit/test_instrument_handler.cpp"/>
         <FILE id="splZ3a" name="test_midi_record_player.cpp" compile="1" resource="0"
               file="../tests/unit/test_midi_record_player.cpp"/>
         <FILE id="splWZk" name="test_midi_handler_keyboard.cpp" compile="1" resource="0"
@@ -706,10 +704,6 @@
               file="../Source/Midi/MidiRecordPlayer.h"/>
         <FILE id="z2Hsoc" name="MidiHandlerAbstractSubject.h" compile="0" resource="0"
               file="../Source/Midi/MidiHandlerAbstractSubject.h"/>
-        <FILE id="XnnPrB" name="InstrumentHandler.cpp" compile="1" resource="0"
-              file="../Source/Midi/InstrumentHandler.cpp"/>
-        <FILE id="UMmTJT" name="InstrumentHandler.h" compile="0" resource="0"
-              file="../Source/Midi/InstrumentHandler.h"/>
         <FILE id="r3G7fK" name="MidiHandler.h" compile="0" resource="0" file="../Source/Midi/MidiHandler.h"/>
         <FILE id="raiann" name="MidiHandler.cpp" compile="1" resource="0" file="../Source/Midi/MidiHandler.cpp"/>
         <FILE id="splOhb" name="MidiDevice.cpp" compile="1" resource="0" file="../Source/Midi/MidiDevice.cpp"/>

@@ -18,10 +18,10 @@ namespace MidiHandlerHwTestValues
     const juce::String keyboardEndNoteCallback    = "noteOnKeyboard [device] - endNoteSetting triggers onEndNoteSetting";
     const juce::String keyboardSeveralNotes       = "noteOnKeyboard [device] - multiple normal notes all notify listener";
     const juce::String allOffSendsNoteOffs        = "allOffKeyboard [device] - sends 128 note-offs on both channels without crash";
-    const juce::String presetSendsProgramChange   = "setProgramNumber [device] - applyInstrumentPreset notifies listener with programChange";
+    const juce::String presetSendsProgramChange   = "setProgramNumber [device] - notifies listener with programChange";
     const juce::String rightHandOnChannel16       = "setProgramNumber [device] - right hand uses channel 16";
     const juce::String leftHandOnChannel1         = "setProgramNumber [device] - left hand uses channel 1";
-    const juce::String presetSendsControllers     = "setProgramNumber [device] - applyInstrumentPreset sends CC messages to listener";
+    const juce::String presetSendsControllers     = "setProgramNumber [device] - sends one programChange and no controllers (the Effects page owns them)";
 
     const juce::String skippedNoOutput   = "SKIPPED - no MIDI output device connected";
     const juce::String skippedOpenFailed = "SKIPPED - failed to open MIDI output device";
@@ -70,7 +70,6 @@ public:
     void runTest() override
     {
         MidiDevice device;
-        InstrumentHandler instrumentHandler;
 
         std::vector<std::string> outDevices;
         device.getAvailableDevicesMidiOUT(outDevices);
@@ -308,11 +307,11 @@ public:
             handler.allOffKeyboard();
         }
 
-        // --- applyInstrumentPreset (via setProgramNumber) with device ---
+        // --- setProgramNumber with device ---
 
         beginTest(presetSendsProgramChange);
         {
-            MidiHandler handler(device, &instrumentHandler);
+            MidiHandler handler(device);
             class PresetListener : public MidiHandlerListener
             {
             public:
@@ -338,7 +337,6 @@ public:
             expect(handler.getProgramNumberLeftHand() == leftProgram);
             expect(listener.gotProgramChange == true);
             expect(listener.programChangeNumber == leftProgram);
-            // msgCount >= 1 because applyInstrumentPreset also sends CC messages
             expect(listener.msgCount >= once);
 
             handler.removeListener(&listener);
@@ -346,7 +344,7 @@ public:
 
         beginTest(rightHandOnChannel16);
         {
-            MidiHandler handler(device, &instrumentHandler);
+            MidiHandler handler(device);
             class PresetListener : public MidiHandlerListener
             {
             public:
@@ -376,7 +374,7 @@ public:
 
         beginTest(leftHandOnChannel1);
         {
-            MidiHandler handler(device, &instrumentHandler);
+            MidiHandler handler(device);
             class PresetListener : public MidiHandlerListener
             {
             public:
@@ -406,7 +404,7 @@ public:
 
         beginTest(presetSendsControllers);
         {
-            MidiHandler handler(device, &instrumentHandler);
+            MidiHandler handler(device);
             class CCListener : public MidiHandlerListener
             {
             public:
@@ -426,10 +424,8 @@ public:
 
             handler.setProgramNumber(grandPiano, HandChoiceNames::left);
 
-            // applyInstrumentPreset sends 1 programChange + N CC messages
             expect(listener.programChangeCount == once);
-            // CC count depends on the preset; at minimum it should be >= 0
-            expect(listener.ccMsgCount >= none);
+            expect(listener.ccMsgCount == none);
 
             handler.removeListener(&listener);
         }

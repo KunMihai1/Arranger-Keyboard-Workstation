@@ -411,8 +411,7 @@ private:
     /// caught immediately rather than up to a second later on the poll timer. See checkMidiDevicesValid().
     juce::MidiDeviceListConnection midiDeviceListConnection;
 
-    InstrumentHandler instrumentHandler;
-    MidiHandler midiHandler{ MIDIDevice, &instrumentHandler }; ///< MIDI event handler
+    MidiHandler midiHandler{ MIDIDevice }; ///< MIDI event handler
     KeyboardListener keyListener{ midiHandler }; ///< Keyboard listener
     MidiDevicesDataBase dataBase{};
     MidiRecordPlayer recordPlayer{}; ///< MIDI recording/playback

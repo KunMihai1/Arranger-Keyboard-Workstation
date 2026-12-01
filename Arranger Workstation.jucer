@@ -516,10 +516,6 @@
               file="Source/Midi/MidiRecordPlayer.h"/>
         <FILE id="z2Hsoc" name="MidiHandlerAbstractSubject.h" compile="0" resource="0"
               file="Source/Midi/MidiHandlerAbstractSubject.h"/>
-        <FILE id="XnnPrB" name="InstrumentHandler.cpp" compile="1" resource="0"
-              file="Source/Midi/InstrumentHandler.cpp"/>
-        <FILE id="UMmTJT" name="InstrumentHandler.h" compile="0" resource="0"
-              file="Source/Midi/InstrumentHandler.h"/>
         <FILE id="r3G7fK" name="MidiHandler.h" compile="0" resource="0" file="Source/Midi/MidiHandler.h"/>
         <FILE id="raiann" name="MidiHandler.cpp" compile="1" resource="0" file="Source/Midi/MidiHandler.cpp"/>
         <FILE id="splOhb" name="MidiDevice.cpp" compile="1" resource="0" file="Source/Midi/MidiDevice.cpp"/>
