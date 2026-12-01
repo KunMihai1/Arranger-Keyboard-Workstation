@@ -12,8 +12,8 @@ status: evergreen
 
 ## Last Updated
 2026-12-01. **Real login confirmed** with the owner's account. Right-click glitch not reproducible.
-SFZ switch fixed (`fix/sfz-free-off-audio-thread`): the old instrument is freed by the message thread, not the audio
-thread. **Owner's SFZs: `Downloads/SFZ FILES.zip`**. Owner (2026-11-27): continue without stopping;
+SFZ switch fixed (#95). **Assignable triggers** built (`feat/assignable-triggers`): PC / piano keys fire every panel
+action, Settings › Controls. **Owner's SFZs: `Downloads/SFZ FILES.zip`**. Owner (2026-11-27): continue without stopping;
 agent commits / pushes / merges. Screen shared: screenshot first. `docs/superpowers/` is **local only**. Detail in [[log]].
 
 ## Working rules (from `AGENTS.md`)
@@ -31,7 +31,7 @@ Before finishing: Sonnet reviewer, then verify each of its claims yourself.
 - **`NoteLayer` draws on the GL render thread without the message lock**; motion in pure
   `NoteField`. Hiding it detaches the GL context. [[GL Overlay Rendering]].
 - Tests live in `ci/Tests.jucer`; exit code = failures, also check the `TOTAL` line.
-  Current: **unit 6003, arranger 770, integration 130 (+7 skipped), display 14**. Screen: 125 %.
+  Current: **unit 6440, arranger 770, integration 130 (+7 skipped), display 14**. Screen: 125 %.
 - Visual checks: screenshot/click the app's window by process id ; boards: `specs/assets/…/render/render.sh`.
 
 ## Build / Test
@@ -47,7 +47,7 @@ Before finishing: Sonnet reviewer, then verify each of its claims yourself.
 Full task list with states: [[Owner Backlog]].
 - 🟡 **UI redesign** (spec `docs/superpowers/specs/2026-11-23-ui-redesign-design.md` + part 2): every page done; owner:
   same look on every resolution, agent checks the running app **1:1** against the boards before finishing.
-- ⬜ **Assignable triggers** (owner idea): panel actions from a piano / PC key; needs a spec + owner answers first.
+- ✅ **Assignable triggers** ([[Assignable Triggers Flow]]); owner to try the piano half on a hardware keyboard.
 - ❓ Instrument presets (33 programs: chorus / cutoff / resonance / expression) are looked up but never sent — explained
   to the owner 2026-12-01; their call (send them, or delete the table).
 - ⬜ With the SFZs now here: arranger "sounds different" with SFZ; device changes while playing (needs a second device).

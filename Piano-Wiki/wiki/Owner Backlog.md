@@ -135,13 +135,11 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
   … everything must be visible on all screens"): one uniform scale, panel controls = the board scaled and
   centred (`StageRegions::panelContent`, `33a370c`); tested 21:9, 4:3, portrait, 150 % scaling, tiny.
   Every later phase (keys, pages) must keep this rule.
-- ⬜ **Idea — assignable triggers for every panel action** (owner, 2026-11-23): Fill, Var, Intro, Ending,
-  Break, Start/Stop and "everything" can also be fired by a **piano key** (MIDI note from the keyboard)
-  or a **PC-keyboard key**, chosen in a **keybind menu**; both inputs possible. Not designed yet: needs its
-  own spec after phase 1. Open points to settle then: the PC keyboard already plays notes
-  (`Source/Midi/keyListener.h`, `KeyboardListener`), so bound keys must not also sound; a piano key used as
-  a trigger likewise (e.g. a learn mode, or keys outside the playing range); where the menu lives
-  (Settings page); how bindings persist (settings keys).
+- ✅ **Assignable triggers for every panel action** (owner idea 2026-11-23; built 2026-12-01, `feat/assignable-triggers`):
+  all 32 panel actions from a PC key and / or a piano key, assigned on Settings › **Controls** (board `StageControls`,
+  owner: "looks ok"). Owner answers: menu on the Settings page, learn mode, a bound piano key is silent, PC defaults
+  shipped (F1-F4 Var, 1-4 Fill, 5 Break, C V B Intro, N M , End, Space Start/Stop; Z / X stay the octave keys). Piano
+  keys are per MIDI keyboard. [[Assignable Triggers Flow]]. **Owner to try:** the piano half (needs a hardware keyboard).
 - Design (2026-11-23): owner picked direction A "Stage" (matte charcoal
   hardware panel), revised: slim panel, bigger centred screen, beat lamps in the app's colours, every
   feature on the panel or a page, realistic keys, real knobs/faders, new smooth Dust, six instrument
