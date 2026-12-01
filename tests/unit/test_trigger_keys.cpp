@@ -27,6 +27,7 @@ namespace TriggerKeyTestValues
     const juce::String textFocusBlocks      = "nothing fires while a text field has the keyboard focus";
     const juce::String reportsBoundKeys     = "the router tells which keys are bound";
     const juce::String boundNoteKeyIsSilent = "a bound PC note key starts no note; an unbound one still plays";
+    const juce::String forgottenKeysFireAgain = "after the app loses the focus held keys are forgotten (review: a release missed in the background swallowed the next press)";
 
     const juce::KeyPress functionOne { juce::KeyPress::F1Key };
     const juce::KeyPress letterR     { 'R' };
@@ -109,6 +110,15 @@ public:
             expect (! router.isBound (letterR));
             bindings.bindKey (TriggerAction::tempoUp, letterR);   // the router reads the live bindings
             expect (router.isBound (letterR));
+        }
+
+        beginTest (forgottenKeysFireAgain);
+        {
+            TriggerBindings bindings;
+            TriggerKeyRouter router { bindings };
+            expect (router.keyDown (functionOne, false) == TriggerAction::var1);
+            router.forgetHeldKeys();
+            expect (router.keyDown (functionOne, false) == TriggerAction::var1);
         }
 
         beginTest (boundNoteKeyIsSilent);

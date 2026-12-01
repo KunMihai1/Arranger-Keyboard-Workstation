@@ -268,6 +268,8 @@ void MainComponent::globalFocusChanged(juce::Component* focusedComponent)
 {
     if (focusedComponent == nullptr)
     {
+        triggers.forgetHeldKeys();   // a trigger key let go while another app has the focus is never reported
+
         // Focus left JUCE — but on Windows this also fires briefly during
         // within-app window switches.  Defer the hide so we don't flicker.
         juce::Timer::callAfterDelay(focusLossCheckDelayMs,

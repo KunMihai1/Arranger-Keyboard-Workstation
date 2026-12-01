@@ -21,6 +21,9 @@ namespace ControlsViewTestValues
     const juce::String noKeyboardNoLearn = "with no MIDI keyboard a piano box explains instead of learning";
     const juce::String clearAndReset     = "right-click clears a box; Reset restores the PC defaults and clears the piano";
     const juce::String hidingCancels     = "leaving the view stops a piano learn";
+    const juce::String heldKeySwallowed  = "the key just learned, still held, does not fire on auto-repeat (review)";
+    const juce::String lateNoteIgnored   = "a note for an earlier learn does not land on the box learning now (review)";
+    constexpr int lowestD = 26;
 
     constexpr float referenceScale = 1.0f;
     constexpr float ownerScale     = 1.6f;
@@ -212,6 +215,31 @@ public:
             expect (rig.bindings.pcKey (TriggerAction::startStop) == spaceBar);
             expectEquals (rig.bindings.pianoNote (TriggerAction::var2), TriggerBindings::noNote);
             expect (rig.changes > oneCall);
+        }
+
+        beginTest (heldKeySwallowed);
+        {
+            Rig rig;
+            rig.view.beginLearn (TriggerAction::tempoUp, ControlsView::Input::pcKey);
+            expect (rig.view.keyPressed (letterQ));
+            expect (rig.view.keyPressed (letterQ));                         // the same press repeating: kept here
+            rig.view.keyStateChanged (false);                               // let go (Q is not physically down here)
+            expect (! rig.view.keyPressed (letterQ));                       // a new press goes on to the triggers
+        }
+
+        beginTest (lateNoteIgnored);
+        {
+            Rig rig;
+            rig.view.beginLearn (TriggerAction::var2, ControlsView::Input::pianoKey);
+            const auto earlierLearn = rig.pendingNote;
+            rig.view.beginLearn (TriggerAction::var3, ControlsView::Input::pianoKey);
+            if (earlierLearn != nullptr)
+                earlierLearn (lowestC);                                     // arrives late, for Var 2's learn
+            expectEquals (rig.bindings.pianoNote (TriggerAction::var3), TriggerBindings::noNote);
+            expectEquals (rig.bindings.pianoNote (TriggerAction::var2), TriggerBindings::noNote);
+            if (rig.pendingNote != nullptr)
+                rig.pendingNote (lowestD);
+            expectEquals (rig.bindings.pianoNote (TriggerAction::var3), lowestD);
         }
 
         beginTest (hidingCancels);

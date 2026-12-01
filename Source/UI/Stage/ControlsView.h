@@ -95,6 +95,7 @@ public:
     juce::String pianoText (TriggerAction action) const;
 
     bool keyPressed (const juce::KeyPress& key) override;
+    bool keyStateChanged (bool isKeyDown) override;
     void paint (juce::Graphics& g) override;
     void resized() override;
     void mouseUp (const juce::MouseEvent& event) override;
@@ -114,6 +115,9 @@ private:
 
     TriggerBindings& bindings;
     std::optional<Learning> learning;
+    static constexpr int noKey = -1;
+    int learnedKeyStillDown = noKey;   ///< the key just bound, until it is let go: its auto-repeat must not fire it
+    int learnGeneration {};            ///< a note posted for an earlier learn is ignored
     juce::String keyboard;
     static constexpr float boardScale = 1.0f;
     float scale = boardScale;

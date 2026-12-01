@@ -40,6 +40,9 @@ public:
 
     bool isBound (const juce::KeyPress& key) const { return bindings.actionForKey (key).has_value(); }
 
+    /** The app lost the keyboard focus: releases there never arrive, so no key counts as held any more. */
+    void forgetHeldKeys() { heldKeyCodes.clear(); }
+
 private:
     const TriggerBindings& bindings;
     std::vector<int> heldKeyCodes;

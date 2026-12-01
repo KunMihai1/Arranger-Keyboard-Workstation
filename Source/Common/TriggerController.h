@@ -27,6 +27,8 @@ public:
     bool keyPressed (const juce::KeyPress& key);
     /** JUCE's keyStateChanged. */
     void keysChanged (const std::function<bool (int keyCode)>& isKeyDown);
+    /** The app lost the keyboard focus: a key let go meanwhile must fire on its next press. */
+    void forgetHeldKeys();
     /** For KeyboardListener: a bound key that may fire plays no note. */
     bool isTriggerKey (const juce::KeyPress& key) const;
 

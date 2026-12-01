@@ -205,6 +205,9 @@ float StagePanel::scaled (int referenceLength) const   { return scaled (static_c
 StageScreen& StagePanel::screen()                      { return stageScreen; }
 void StagePanel::trigger (TriggerAction action)
 {
+    if (! isEnabled())
+        return;   // asleep (Log in / Home): a click does nothing there, so a trigger does nothing either
+
     if (action == TriggerAction::tempoDown || action == TriggerAction::tempoUp)
     {
         if (isHoldingTempo())

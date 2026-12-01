@@ -253,9 +253,9 @@ void ControlsView::beginLearn (TriggerAction action, Input input)
         grabKeyboardFocus();   // Esc cancels the learn (and, learning a piano key, PC keys fire nothing meanwhile)
     if (input == Input::pianoKey && beginNoteLearn)
     {
-        beginNoteLearn ([this, aliveToken = std::weak_ptr<bool> (alive)] (int note)
+        beginNoteLearn ([this, aliveToken = std::weak_ptr<bool> (alive), generation = ++learnGeneration] (int note)
         {
-            if (! aliveToken.expired())
+            if (! aliveToken.expired() && generation == learnGeneration)   // not a late note for an earlier learn
                 noteLearned (note);
         });
     }
@@ -282,7 +282,7 @@ bool ControlsView::isLearning() const { return learning.has_value(); }
 bool ControlsView::keyPressed (const juce::KeyPress& key)
 {
     if (! learning.has_value())
-        return false;   // Esc and the triggers go on to the page
+        return key.getKeyCode() == learnedKeyStillDown;   // the key just learned, repeating: kept here; others go on
 
     if (key == juce::KeyPress::escapeKey)
     {
@@ -296,8 +296,16 @@ bool ControlsView::keyPressed (const juce::KeyPress& key)
     const auto action = learning->action;
     finishLearning();
     const auto displaced = bindings.bindKey (action, key);
+    learnedKeyStillDown = key.getKeyCode();
     bound (action, displaced, keyText (key), isNoteKey && isNoteKey (key));
     return true;
+}
+
+bool ControlsView::keyStateChanged (bool)
+{
+    if (learnedKeyStillDown != noKey && ! juce::KeyPress::isKeyCurrentlyDown (learnedKeyStillDown))
+        learnedKeyStillDown = noKey;
+    return false;
 }
 
 void ControlsView::noteLearned (int note)

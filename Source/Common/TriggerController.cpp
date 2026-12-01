@@ -35,6 +35,11 @@ void TriggerController::keysChanged (const std::function<bool (int keyCode)>& is
     router.keysChanged (isKeyDown);
 }
 
+void TriggerController::forgetHeldKeys()
+{
+    router.forgetHeldKeys();
+}
+
 bool TriggerController::isTriggerKey (const juce::KeyPress& key) const
 {
     return mayFire() && router.isBound (key);

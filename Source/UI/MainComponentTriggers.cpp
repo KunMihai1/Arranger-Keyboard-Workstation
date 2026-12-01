@@ -20,7 +20,11 @@ namespace
 void MainComponent::triggersInit()
 {
     // Keys and notes fire only on the play scene (the panel is showing) and never under an alert.
-    triggers.canFire = [this] { return stagePanel != nullptr && stagePanel->isShowing() && StageAlert::current() == nullptr; };
+    triggers.canFire = [this]
+    {
+        return stagePanel != nullptr && stagePanel->isShowing() && stagePanel->isEnabled()   // asleep on Log in / Home
+            && StageAlert::current() == nullptr;
+    };
     triggers.textFieldHasFocus = [] { return dynamic_cast<juce::TextEditor*> (juce::Component::getCurrentlyFocusedComponent()) != nullptr; };
     triggers.fire = [this] (TriggerAction action) { if (stagePanel != nullptr) stagePanel->trigger (action); };
     triggers.applyNoteTable = [this] (const TriggerBindings::NoteTable& table) { midiHandler.setTriggerNotes (table); };

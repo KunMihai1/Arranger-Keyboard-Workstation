@@ -15,6 +15,7 @@ namespace StagePanelTriggerTestValues
     const juce::String everyActionReachesItsButton = "every action reaches the same callback its panel button does";
     const juce::String tempoStepsOnce              = "Tempo + / - triggers step the tempo once and report it once each";
     const juce::String startStopFollowsPlaying     = "Start / Stop starts when stopped and stops when playing";
+    const juce::String asleepPanelFiresNothing     = "a disabled (asleep: Log in / Home) panel fires nothing (review: Space started on Home)";
 
     constexpr double styleTempo  = 120.0;
     constexpr double fasterTempo = 121.0;
@@ -129,6 +130,22 @@ public:
             panel.setPlaying (true);
             panel.trigger (TriggerAction::startStop);
             expect (reported == juce::StringArray (StagePanelNames::start, StagePanelNames::stop), reported.joinIntoString (reportSeparator));
+        }
+
+        beginTest (asleepPanelFiresNothing);
+        {
+            StagePanel panel { styleTempo };
+            juce::StringArray reported;
+            listen (panel, reported);
+            std::vector<double> tempos;
+            panel.screen().onTempoChanged = [&tempos] (double tempo) { tempos.push_back (tempo); };
+            panel.setEnabled (false);
+            for (const auto& [action, report] : expectedReports())
+                panel.trigger (action);
+            panel.trigger (TriggerAction::startStop);
+            panel.trigger (TriggerAction::tempoUp);
+            expect (reported.isEmpty(), reported.joinIntoString (reportSeparator));
+            expect (tempos.empty());
         }
     }
 };
