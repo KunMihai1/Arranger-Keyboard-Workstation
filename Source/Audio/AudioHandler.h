@@ -13,6 +13,7 @@
 #include "MidiChannelSplitter.h"
 #include "FractionalDelayLine.h"
 #include "BbdChorus.h"
+#include "SoundRetirement.h"
 
 #include <JuceHeader.h>
 #include "MidiHandler.h"
@@ -248,6 +249,10 @@ public:
     /** Message thread (a timer calls it): reports the channels that got a note without an SFZ since last time. */
     void reportChannelsWithoutSfz();
 
+    /** Message thread (the timer calls it): frees the replaced SFZ sounds no voice plays any more. */
+    void releaseRetiredSounds();
+    int retiredSoundCount() const;
+
 private:
     std::atomic<int>  pendingLoads      {};
     std::atomic<int>  noSfzChannelMask  {};   // set on the audio thread, reported by timerCallback on the message thread
@@ -275,6 +280,12 @@ private:
     // posted to the message thread that the handler is gone.
     juce::ThreadPool sfzLoaders;
     std::shared_ptr<bool> aliveToken = std::make_shared<bool> (true);
+
+    // A replaced sound owns every sample of its instrument: it is kept here, never freed by the audio thread (whose
+    // voices may hold the last reference) or inside a synth's lock, until the message thread releases it.
+    SoundRetirement retiredSounds;
+    juce::CriticalSection sfzSwapLocks[DspConstants::midiChannelCount];   // one swap per channel at a time (the pool runs
+                                                                          // loads in parallel); never taken by the audio thread
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioHandler)
 };
