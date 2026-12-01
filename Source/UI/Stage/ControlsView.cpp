@@ -26,7 +26,7 @@ namespace
         const juce::String nowFires           = " now fires ";
         const juce::String noLongerStart      = " (no longer ";
         const juce::String noLongerEnd        = ")";
-        const juce::String andSeparator       = " \xc2\xb7 ";
+        const char* const  andSeparatorUtf8   = " \xc2\xb7 ";
         const juce::String noLongerPlays      = " no longer plays a note";
     }
 
@@ -327,7 +327,7 @@ void ControlsView::bound (TriggerAction action, std::optional<TriggerAction> dis
     if (stopsPlayingNote)
         parts.add (what + Text::noLongerPlays);
     if (! parts.isEmpty() && onMessage)
-        onMessage (parts.joinIntoString (Text::andSeparator));
+        onMessage (parts.joinIntoString (juce::String::fromUTF8 (Text::andSeparatorUtf8)));
 
     if (onBindingsChanged)
         onBindingsChanged();
