@@ -163,6 +163,8 @@
               file="../tests/unit/test_sfz_switch_retirement.cpp"/>
         <FILE id="SfzLif" name="test_sfz_load_lifetime.cpp" compile="1" resource="0"
               file="../tests/unit/test_sfz_load_lifetime.cpp"/>
+        <FILE id="TrgBnd" name="test_trigger_bindings.cpp" compile="1" resource="0"
+              file="../tests/unit/test_trigger_bindings.cpp"/>
       </GROUP>
       <GROUP id="{B2C3D4E5-5555-6666-7777-888899990000}" name="Integration">
         <FILE id="HwMdDv" name="test_midi_device_hw.cpp" compile="1" resource="0"
@@ -699,6 +701,10 @@
               file="../Source/Common/DisplayListener.h"/>
         <FILE id="VWVIRr" name="HelperFunctions.cpp" compile="1" resource="0"
               file="../Source/Common/HelperFunctions.cpp"/>
+        <FILE id="trgBnH" name="TriggerBindings.h" compile="0" resource="0"
+              file="../Source/Common/TriggerBindings.h"/>
+        <FILE id="trgBnC" name="TriggerBindings.cpp" compile="1" resource="0"
+              file="../Source/Common/TriggerBindings.cpp"/>
         <FILE id="G3Jvlk" name="FileSystemInterface.h" compile="0" resource="0"
               file="../Source/Common/FileSystemInterface.h"/>
         <FILE id="J64Aky" name="HelperFunctions.h" compile="0" resource="0"

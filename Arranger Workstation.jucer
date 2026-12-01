@@ -523,6 +523,10 @@
               file="Source/Common/DisplayListener.h"/>
         <FILE id="VWVIRr" name="HelperFunctions.cpp" compile="1" resource="0"
               file="Source/Common/HelperFunctions.cpp"/>
+        <FILE id="trgBnH" name="TriggerBindings.h" compile="0" resource="0"
+              file="Source/Common/TriggerBindings.h"/>
+        <FILE id="trgBnC" name="TriggerBindings.cpp" compile="1" resource="0"
+              file="Source/Common/TriggerBindings.cpp"/>
         <FILE id="G3Jvlk" name="FileSystemInterface.h" compile="0" resource="0"
               file="Source/Common/FileSystemInterface.h"/>
         <FILE id="J64Aky" name="HelperFunctions.h" compile="0" resource="0"
