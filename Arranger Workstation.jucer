@@ -345,6 +345,8 @@
         <FILE id="mcStge" name="MainComponentStage.cpp" compile="1" resource="0" file="Source/UI/MainComponentStage.cpp"/>
         <FILE id="mcFrnt" name="MainComponentFront.cpp" compile="1" resource="0" file="Source/UI/MainComponentFront.cpp"/>
         <FILE id="mcVoic" name="MainComponentVoices.cpp" compile="1" resource="0" file="Source/UI/MainComponentVoices.cpp"/>
+        <FILE id="mcTrig" name="MainComponentTriggers.cpp" compile="1" resource="0"
+              file="Source/UI/MainComponentTriggers.cpp"/>
         <FILE id="splWdg" name="MainComponentWidgets.cpp" compile="1" resource="0" file="Source/UI/MainComponentWidgets.cpp"/>
         <FILE id="splTPS" name="MainComponentPlayback.cpp" compile="1" resource="0" file="Source/UI/MainComponentPlayback.cpp"/>
         <FILE id="DXD47A" name="SoundEffectWindowComponent.cpp" compile="1"
@@ -529,6 +531,10 @@
               file="Source/Common/TriggerBindings.cpp"/>
         <FILE id="trgKrH" name="TriggerKeyRouter.h" compile="0" resource="0"
               file="Source/Common/TriggerKeyRouter.h"/>
+        <FILE id="trgCtH" name="TriggerController.h" compile="0" resource="0"
+              file="Source/Common/TriggerController.h"/>
+        <FILE id="trgCtC" name="TriggerController.cpp" compile="1" resource="0"
+              file="Source/Common/TriggerController.cpp"/>
         <FILE id="G3Jvlk" name="FileSystemInterface.h" compile="0" resource="0"
               file="Source/Common/FileSystemInterface.h"/>
         <FILE id="J64Aky" name="HelperFunctions.h" compile="0" resource="0"

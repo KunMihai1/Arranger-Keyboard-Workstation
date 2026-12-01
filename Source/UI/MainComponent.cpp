@@ -68,6 +68,7 @@ MainComponent::MainComponent()
 
     displayInit();
     stagePanelInit();
+    triggersInit();
 
     setBounds(Layout::origin, Layout::origin, juce::Desktop::getInstance().getDisplays().getPrimaryDisplay()->totalArea.getWidth(),
         juce::Desktop::getInstance().getDisplays().getPrimaryDisplay()->totalArea.getHeight() - Layout::taskbarAllowance);
@@ -429,6 +430,9 @@ bool MainComponent::keyPressed(const juce::KeyPress& key, juce::Component*)
                 setOverlayMenuVisible(false);
         }
     }
+
+    if (triggers.keyPressed (key))
+        return true;   // a trigger (spec 2026-12-01): it fired, or its press is repeating
 
     if (!this->keyListener.getIsKeyboardInput())
         return false;

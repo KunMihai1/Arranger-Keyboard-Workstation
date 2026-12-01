@@ -290,6 +290,8 @@ void MainComponent::playButtonOnClick()
             return;
         }
 
+        openTriggerKeyboard(VID, PID);   // this keyboard's piano triggers
+
 
 
         this->recordPlayer.setOutputDevice(MIDIDevice.getDeviceOUT());
