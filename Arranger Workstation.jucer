@@ -568,6 +568,8 @@
               file="Source/Audio/MidiChannelSplitter.cpp"/>
         <FILE id="mcSplH" name="MidiChannelSplitter.h" compile="0" resource="0"
               file="Source/Audio/MidiChannelSplitter.h"/>
+        <FILE id="sndRtH" name="SoundRetirement.h" compile="0" resource="0"
+              file="Source/Audio/SoundRetirement.h"/>
         <FILE id="frcDlH" name="FractionalDelayLine.h" compile="0" resource="0"
               file="Source/Audio/FractionalDelayLine.h"/>
         <FILE id="bbdChC" name="BbdChorus.cpp" compile="1" resource="0"

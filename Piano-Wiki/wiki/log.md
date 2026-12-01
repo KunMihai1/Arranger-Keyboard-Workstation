@@ -13,6 +13,25 @@ status: evergreen
 
 Append-only. Newest entries at the TOP. Never edit past entries.
 
+## 2026-12-01 — SFZ switch: old instrument freed off the audio thread (`fix/sfz-free-off-audio-thread`)
+- Owner's TODO "SFZ glitch when switching instrument mid-play", unblocked by the owner's 10 SFZs. A local harness (real
+  `AudioHandler`, real-time-paced blocks, 512 @ 48 kHz = 10.67 ms) found: a switch `clearSounds()`ed the old
+  `sfzero::Sound` at once, so the audio thread freed its samples when the old instrument's last voice ended — 16.46 ms
+  (Debug) / 7.49 ms (Release) for the piano; with nothing sounding, the loader freed it inside the synth lock (2.88 ms).
+- `SoundRetirement` (header-only): every old sound is retired before `clearSounds()`; the 250 ms message-thread timer
+  frees the ones only the list holds. After: worst callback 0.82 ms (Release) in every phase.
+- Loads (direct): 13–205 ms Release, 0.23–2 s Debug — most of the "load time" the owner noticed is the Debug build.
+- Sonnet review, verified: the pool runs loads in parallel, so two switches on one channel could swap at once (a sound
+  retired twice would never be freed; reproduced: 21 of 23 retired in 1 of 3 runs). A per-channel swap lock now; 5/5 green.
+- unit 6003 / 0, arranger 770 / 0, integration 130 / 0 (+7 skipped).
+
+## 2026-12-01 — Real login confirmed; right-click glitch not reproducible
+- Owner's account logs in through the server (Home shows it); a wrong password gets "Invalid login credentials".
+- Right-click on a style while playing (Rename, Delete another / the playing style, switch style): playback continues,
+  nothing breaks. The old lead (`MyTabbedComponent` "Close Tab") was removed with the redesign. Test data on this
+  machine: a "Test" track folder from a generated 64-bar MIDI; Style 1 and Style 2 were renamed / deleted in the check.
+- Note: the local `Builds/` project predated `BbdChorus.cpp` (link errors) — a Projucer re-save fixes it.
+
 ## 2026-11-28 — Missing-SFZ notice checked live
 - A local build (Log in's server check off for the run only, never committed) on this machine, which has no SFZ
   library. With the Internal SFZ engine, a note from the PC keyboard showed on the panel screen: No SFZ loaded for

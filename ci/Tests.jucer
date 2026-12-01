@@ -159,6 +159,8 @@
               file="../tests/unit/test_midi_handler_keyboard.cpp"/>
         <FILE id="SynQue" name="test_internal_synth_midi_queue.cpp" compile="1" resource="0"
               file="../tests/unit/test_internal_synth_midi_queue.cpp"/>
+        <FILE id="SfzRet" name="test_sfz_switch_retirement.cpp" compile="1" resource="0"
+              file="../tests/unit/test_sfz_switch_retirement.cpp"/>
         <FILE id="SfzLif" name="test_sfz_load_lifetime.cpp" compile="1" resource="0"
               file="../tests/unit/test_sfz_load_lifetime.cpp"/>
       </GROUP>
@@ -742,6 +744,8 @@
               file="../Source/Audio/MidiChannelSplitter.cpp"/>
         <FILE id="mcSplH" name="MidiChannelSplitter.h" compile="0" resource="0"
               file="../Source/Audio/MidiChannelSplitter.h"/>
+        <FILE id="sndRtH" name="SoundRetirement.h" compile="0" resource="0"
+              file="../Source/Audio/SoundRetirement.h"/>
         <FILE id="frcDlH" name="FractionalDelayLine.h" compile="0" resource="0"
               file="../Source/Audio/FractionalDelayLine.h"/>
         <FILE id="bbdChC" name="BbdChorus.cpp" compile="1" resource="0"

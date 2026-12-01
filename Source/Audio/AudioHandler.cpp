@@ -443,6 +443,7 @@ void AudioHandler::reserveMidiStorage()
 void AudioHandler::timerCallback()
 {
     reportChannelsWithoutSfz();
+    releaseRetiredSounds();
 }
 
 void AudioHandler::reportChannelsWithoutSfz()
@@ -574,6 +575,23 @@ void AudioHandler::audioDeviceIOCallbackWithContext (const float* const* inputCh
     }
 }
 
+namespace
+{
+    /** Hands every sound of a synth to the retirement list, so clearing the synth frees nothing (see SoundRetirement). */
+    void retireSoundsOf (juce::Synthesiser& synth, SoundRetirement& retirement)
+    {
+        for (int soundIndex {}; soundIndex < synth.getNumSounds(); ++soundIndex)
+            retirement.retire (synth.getSound (soundIndex));
+    }
+}
+
+void AudioHandler::releaseRetiredSounds()
+{
+    retiredSounds.releaseUnused();
+}
+
+int AudioHandler::retiredSoundCount() const { return retiredSounds.size(); }
+
 void AudioHandler::loadSfz(const juce::File& sfzFile, int midiChannel)
 {
     using namespace ChannelLayout;
@@ -588,6 +606,8 @@ void AudioHandler::loadSfz(const juce::File& sfzFile, int midiChannel)
             || loadedSfzPath[midiChannel - firstMidiChannel].isNotEmpty())
         {
             channelHasSfz[midiChannel - firstMidiChannel].store(false, std::memory_order_release);
+            const juce::ScopedLock swap(sfzSwapLocks[midiChannel - firstMidiChannel]);
+            retireSoundsOf(sfzSynths[midiChannel - firstMidiChannel], retiredSounds);
             sfzSynths[midiChannel - firstMidiChannel].clearSounds();
             loadedSfzPath[midiChannel - firstMidiChannel] = juce::String();
         }
@@ -607,9 +627,13 @@ void AudioHandler::loadSfz(const juce::File& sfzFile, int midiChannel)
         auto* sound = new sfzero::Sound(sfzFile);
         sound->loadRegions();
         sound->loadSamples(&formatManager);
-        sfzSynths[midiChannel - firstMidiChannel].clearSounds();
-        sfzSynths[midiChannel - firstMidiChannel].addSound(sound);
-        channelHasSfz[midiChannel - firstMidiChannel].store(true, std::memory_order_release);
+        {
+            const juce::ScopedLock swap(sfzSwapLocks[midiChannel - firstMidiChannel]);
+            retireSoundsOf(sfzSynths[midiChannel - firstMidiChannel], retiredSounds);
+            sfzSynths[midiChannel - firstMidiChannel].clearSounds();
+            sfzSynths[midiChannel - firstMidiChannel].addSound(sound);
+            channelHasSfz[midiChannel - firstMidiChannel].store(true, std::memory_order_release);
+        }
 
         if (--pendingLoads == noLoadsPending)
             juce::MessageManager::callAsync([this, alive]() {
