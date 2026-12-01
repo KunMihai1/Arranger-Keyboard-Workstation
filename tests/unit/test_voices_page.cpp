@@ -3,6 +3,7 @@
 #include "UI/Voices/VoicesInstrumentPanel.h"
 #include "UI/PlayBackSettingsCustomComponent.h"
 #include "Audio/SFZLibraryUI.h"
+#include "Styles/InstrumentPicker.h"
 #include "Common/AppColours.h"
 
 /*  The Voices page: its layout against the board (StageRevised openPage=voices, scale 1, page content at (28, 180),
@@ -26,6 +27,21 @@ namespace VoicesPageTestValues
     const juce::String clickReportsProgram = "a click on an instrument reports its program";
     const juce::String transposeChoices  = "the transpose field offers -12 ... +12 semitones, signed, ids round-tripping";
     const juce::String sfzRowAssignment  = "an SFZ row shows the instrument it plays in the style, or how many";
+    const juce::String assignNeedsRow    = "Assign with no SFZ chosen says so on the screen and opens nothing";
+    const juce::String assignOpensPicker = "Assign opens the instrument picker sub-page on the program the SFZ plays";
+    const juce::String pickAssigns       = "a picked instrument is assigned in the open style and said on the screen";
+    const juce::String importListsStyles = "Import lists the other styles with mappings; a pick imports them and says so";
+    const juce::String nothingToImport   = "Import with no other style mapped says so and opens nothing";
+    const juce::String subPageCloses     = "closing the sub-page brings the Voices page back";
+    const juce::String sfzSuffix         = ".sfz";
+    const juce::String styleName         = "Style under test";
+    const juce::String otherStyleName    = "Other style";
+    const juce::String nylonGuitarName   = "Acoustic Guitar (nylon)";
+    constexpr int firstRow = 0;
+    constexpr int oneMessage = 1;
+    constexpr int oneChange  = 1;
+    constexpr int openedThenClosed = 2;
+    constexpr int oneStyle   = 1;
 
     const juce::String noHand     = "No hand";
     const juce::String leftHand   = "Left hand";
@@ -262,6 +278,113 @@ public:
             data.styleMappings[styleId][nylonGuitar] = entryId;
             expectEquals (sfzAssignmentText (data, styleId, entryId), twoInstruments);
         }
+
+        beginTest (assignNeedsRow);
+        {
+            LibraryRig rig;
+            rig.library.assignToStyleTrack();
+            expectEquals (rig.messages.size(), oneMessage);
+            expect (rig.library.getSubPage() == nullptr);
+        }
+
+        beginTest (assignOpensPicker);
+        {
+            LibraryRig rig;
+            rig.manager.assignToStyleInstrument (styleId, fingerBass, rig.entry);
+            rig.manager.assignToStyleInstrument (styleId, outsideCatalogue, rig.entry);   // several: the lowest is marked
+            rig.library.selectRow (firstRow);
+            rig.library.assignToStyleTrack();
+            auto* picker = dynamic_cast<InstrumentPicker*> (rig.library.getSubPage());
+            expect (picker != nullptr);
+            if (picker != nullptr)
+                expectEquals (picker->getSelectedFamily(), GmInstruments::familyOf (fingerBass));
+            expect (rig.library.getSubPageTitle().contains (rig.sfzFile.getFile().getFileName()), rig.library.getSubPageTitle());
+            expectEquals (rig.subPageChanges, oneChange);
+            expect (rig.messages.isEmpty());
+        }
+
+        beginTest (pickAssigns);
+        {
+            LibraryRig rig;
+            rig.library.selectRow (firstRow);
+            rig.library.assignToStyleTrack();
+            auto* picker = dynamic_cast<InstrumentPicker*> (rig.library.getSubPage());
+            expect (picker != nullptr);
+            if (picker != nullptr)
+            {
+                picker->selectFamily (GmInstruments::familyOf (nylonGuitar));
+                picker->chooseRow (nylonGuitar % GmInstruments::programsPerFamily);
+            }
+            expect (rig.manager.getSfzForStyleInstrument (styleId, nylonGuitar) == rig.sfzFile.getFile());
+            expectEquals (rig.libraryChanges, oneChange);
+            expectEquals (rig.messages.size(), oneMessage);
+            const auto said = rig.messages[firstRow];
+            expect (said.contains (nylonGuitarName) && said.contains (rig.sfzFile.getFile().getFileName()) && said.contains (styleName), said);
+        }
+
+        beginTest (importListsStyles);
+        {
+            LibraryRig rig;
+            rig.manager.assignToStyleInstrument (otherStyleId, grandPiano, rig.entry);
+            rig.library.importMappings();
+            auto* styles = dynamic_cast<SfzStylePicker*> (rig.library.getSubPage());
+            expect (styles != nullptr);
+            if (styles != nullptr)
+            {
+                expectEquals (styles->getNumRows(), oneStyle);
+                styles->chooseRow (firstRow);
+            }
+            expect (rig.manager.getSfzForStyleInstrument (styleId, grandPiano) == rig.sfzFile.getFile());
+            expectEquals (rig.libraryChanges, oneChange);
+            expectEquals (rig.messages.size(), oneMessage);
+            expect (rig.messages[firstRow].contains (styleName), rig.messages[firstRow]);
+        }
+
+        beginTest (nothingToImport);
+        {
+            LibraryRig rig;
+            rig.manager.assignToStyleInstrument (styleId, grandPiano, rig.entry);   // only the open style has mappings
+            rig.library.importMappings();
+            expectEquals (rig.messages.size(), oneMessage);
+            expect (rig.library.getSubPage() == nullptr);
+        }
+
+        beginTest (subPageCloses);
+        {
+            LibraryRig rig;
+            rig.library.selectRow (firstRow);
+            rig.library.assignToStyleTrack();
+            rig.library.closeSubPage();
+            expect (rig.library.getSubPage() == nullptr);
+            expectEquals (rig.subPageChanges, openedThenClosed);
+        }
     }
+
+private:
+    /** One SFZ file in the library, the UI on the style under test, what it says and changes counted. */
+    struct LibraryRig
+    {
+        juce::TemporaryFile sfzFile { VoicesPageTestValues::sfzSuffix };
+        SFZLibraryManager manager;
+        juce::String entry;
+        SFZLibraryUI library { manager };
+        juce::StringArray messages;
+        int libraryChanges {};
+        int subPageChanges {};
+
+        LibraryRig()
+        {
+            using namespace VoicesPageTestValues;
+            sfzFile.getFile().create();
+            entry = manager.addFile (sfzFile.getFile());
+            library.refresh();
+            library.getCurrentStyleId   = [] { return styleId; };
+            library.getCurrentStyleName = [] { return styleName; };
+            library.getStyleNameForId   = [] (const juce::String& id) { return id == otherStyleId ? otherStyleName : juce::String(); };
+            library.onMessage           = [this] (const juce::String& text) { messages.add (text); };
+            library.onLibraryChanged    = [this] { ++libraryChanges; };
+            library.onSubPageChanged    = [this] { ++subPageChanges; };
+        }
+    };
 };
 static VoicesPageTest voicesPageTest;

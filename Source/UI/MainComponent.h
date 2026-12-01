@@ -553,6 +553,8 @@ private:
     void voicesPageInit();
     void voicesPageShown();
     void syncVoicesPage();
+    /** The SFZ library's Assign / Import sub-page opened or closed: it takes the page's place, or the columns return. */
+    void voicesSubPageChanged();
     /** The instrument picked on the Voices page, for every lit hand; with none lit, a hint and no change. */
     void chooseHandInstrument (int programNumber);
     PageRouter pageRouter;

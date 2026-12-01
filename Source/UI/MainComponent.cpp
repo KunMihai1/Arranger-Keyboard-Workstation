@@ -414,6 +414,11 @@ bool MainComponent::keyPressed(const juce::KeyPress& key, juce::Component*)
                 display->closeSubView();   // the track picker / notes / settings go back to the style first
                 return true;
             }
+            if (pageRouter.open() == StagePage::voices && sfzLibraryUI != nullptr && sfzLibraryUI->getSubPage() != nullptr)
+            {
+                sfzLibraryUI->closeSubPage();   // Assign / Import go back to the Voices page first
+                return true;
+            }
             closeStagePage();
             refreshStage();
             return true;

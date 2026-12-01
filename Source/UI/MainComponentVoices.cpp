@@ -30,7 +30,16 @@ namespace
 void MainComponent::voicesPageInit()
 {
     voicesPage = std::make_unique<StagePageFrame> (VoicesWiringText::title);
-    voicesPage->onExit = [this] { closeStagePage(); refreshStage(); };
+    voicesPage->onExit = [this]
+    {
+        if (sfzLibraryUI != nullptr && sfzLibraryUI->getSubPage() != nullptr)
+        {
+            sfzLibraryUI->closeSubPage();   // Exit leaves the Assign / Import sub-page first
+            return;
+        }
+        closeStagePage();
+        refreshStage();
+    };
     addChildComponent (*voicesPage);
 
     // Title row: Editing | Left hand | Right hand - the same two toggles as the panel's Part LEDs.
@@ -58,6 +67,8 @@ void MainComponent::voicesPageInit()
         if (audioHandler != nullptr && MIDIDevice.isOpenAudioOUT())
             loadSfzForCurrentStyle();
     };
+    sfzLibraryUI->onMessage        = [this] (const juce::String& text) { showStageMessage (text); };
+    sfzLibraryUI->onSubPageChanged = [this] { voicesSubPageChanged(); };
     voicesPage->addAndMakeVisible (*sfzLibraryUI);
 
     voicesPage->onLayoutContent = [this] (juce::Rectangle<int> area, float scale)
@@ -70,12 +81,29 @@ void MainComponent::voicesPageInit()
         range.setBounds (columns.range);
         sfzLibraryUI->setScale (scale);
         sfzLibraryUI->setBounds (columns.sfz);
+        if (auto* subPage = sfzLibraryUI->getSubPage())
+            subPage->setBounds (area);
     };
     syncVoicesPage();
 }
 
+void MainComponent::voicesSubPageChanged()
+{
+    auto* subPage = sfzLibraryUI->getSubPage();
+    const bool columns = subPage == nullptr;
+    voicesPanel->setVisible (columns);
+    display->getPlaybackSettings().setVisible (columns);
+    sfzLibraryUI->setVisible (columns);
+    if (subPage != nullptr)
+        voicesPage->addAndMakeVisible (*subPage);
+    voicesPage->setActions (columns ? std::vector<juce::Component*> { &voicesEditingLabel, &voicesLeftHand, &voicesRightHand }
+                                    : std::vector<juce::Component*> {});
+    voicesPage->setTitle (columns ? VoicesWiringText::title : sfzLibraryUI->getSubPageTitle());   // lays the content out again
+}
+
 void MainComponent::voicesPageShown()
 {
+    sfzLibraryUI->closeSubPage();   // the page always opens on its columns
     syncVoicesPage();
     voicesPanel->showOpeningGroup();
     sfzLibraryUI->refresh();   // the open style's assignments

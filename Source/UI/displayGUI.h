@@ -11,7 +11,6 @@
 #include "CustomToolTip.h"
 #include "SubjectInterface.h"
 #include "trackListComponentListener.h"
-#include "InstrumentChooser.h"
 #include "CustomBeatBar.h"
 #include "IOHelper.h"
 #include "TrackPlayerListener.h"
