@@ -5,7 +5,6 @@
 #include "styleSettingsEntry.h"
 #include "MidiDevicesDB.h"
 #include "MidiHandlerAbstractSubject.h"
-#include "InstrumentHandler.h"
 #include "DisplayListener.h"
 #include "Arranger/ChordDetector.h"
 #include "Common/TriggerBindings.h"
@@ -426,7 +425,7 @@ public:
 	std::function<void(const juce::String& vid, const juce::String& pid, std::function<void(const juce::String&, int)>)> onAddCallBack;
 
 	/** @brief Constructor with a MidiDevice as reference */
-	MidiHandler(MidiDevice& device, InstrumentHandler* instrumentHandler=nullptr);
+	MidiHandler(MidiDevice& device);
 
 	/** @brief Destructor */
 	~MidiHandler();
@@ -587,17 +586,16 @@ private:
 	//void sendCCifChanged(int ccNumber, int value, int& lastSentValue);
 
 	/**
-	 * @brief Applies an instrument preset, including program number and CC values
+	 * @brief Silences the hand's channel and sends its program change (chorus, brightness, resonance and
+	 *        expression come from the Effects page, never from the instrument).
 	 * @param programNumber Program number of the instrument
-	 * @param ccValues Vector of CC number/value pairs
-	 * @param choice Optional string specifying a particular bank or option
+	 * @param choice "left" or "right": the hand whose channel gets it
 	 */
-	void applyInstrumentPreset(int programNumber, std::vector<std::pair<int, int>> ccValues, const juce::String& choice="");
+	void sendProgramChange(int programNumber, const juce::String& choice="");
 
 	juce::ListenerList<MidiHandlerListener> listeners;
 
 	MidiDevice& midiDevice;
-	InstrumentHandler* instrumentHandler=nullptr;
 
 	bool receivedValidNote = false;
 	juce::MidiBuffer incomingMidiMessages;

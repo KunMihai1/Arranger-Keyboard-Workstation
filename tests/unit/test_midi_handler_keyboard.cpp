@@ -2,7 +2,6 @@
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <juce_audio_basics/juce_audio_basics.h>
 #include "MidiHandler.h"
-#include "InstrumentHandler.h"
 #include "MidiRecordPlayer.h"
 
 namespace MidiHandlerKeyboardTestValues
@@ -29,7 +28,7 @@ namespace MidiHandlerKeyboardTestValues
     const juce::String setProgramNumberUnrecognizedChoiceDoesNotChangeEither = "setProgramNumber - unrecognized choice does not change either hand";
     const juce::String setProgramNumberCaseInsensitiveLeft = "setProgramNumber - case insensitive left";
     const juce::String setProgramNumberCaseInsensitiveRight = "setProgramNumber - case insensitive right";
-    const juce::String setProgramNumberDoesNotCallApplyInstrumentPresetWithoutOutput = "setProgramNumber - does not call applyInstrumentPreset without output device";
+    const juce::String setProgramNumberSendsNothingWithoutOutput = "setProgramNumber - sends no program change without output device";
 
     constexpr int startNote = 60;   // the "set start note" key
     constexpr int endNote   = 72;   // the "set end note" key
@@ -421,7 +420,7 @@ public:
             expect(handler.getProgramNumberRightHand() == upperCaseRightProgram);
         }
 
-        beginTest(setProgramNumberDoesNotCallApplyInstrumentPresetWithoutOutput);
+        beginTest(setProgramNumberSendsNothingWithoutOutput);
         {
             MidiDevice device;
             MidiHandler handler(device);
@@ -436,7 +435,7 @@ public:
             PresetListener listener;
             handler.addListener(&listener);
 
-            // Without output device, the applyInstrumentPreset block is skipped
+            // Without output device, no program change is sent
             handler.setProgramNumber(leftProgram, HandChoiceNames::left);
             expect(listener.msgCount == none);
 

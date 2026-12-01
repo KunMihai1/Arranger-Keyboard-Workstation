@@ -13,6 +13,15 @@ status: evergreen
 
 Append-only. Newest entries at the TOP. Never edit past entries.
 
+## 2026-12-01 — Instrument presets removed: Effects only (`refactor/remove-instrument-presets`)
+- Owner's decision after the explanation: the Effects page alone sets chorus / brightness / resonance / expression per
+  hand and style. The 33-program preset table (`InstrumentHandler`) was looked up on every hand program change and
+  never sent, so it is deleted with its unit test (7 checks).
+- `MidiHandler::sendProgramChange` (was `applyInstrumentPreset`) no longer needs the table: before, without an
+  `InstrumentHandler` no program change went out at all. The hardware tests now build `MidiHandler` without one and
+  expect the program change and no controllers (red first: 8 failures).
+- unit 6446 / 0 (−7, the deleted test), arranger 770 / 0, integration 130 / 0 (+7 skipped).
+
 ## 2026-12-01 — Each track plays on its strip's channel (`fix/sfz-track-channels`)
 - Owner's TODO "arranger sounds different with SFZ". The SFZ engine loads each strip's instrument on the strip's channel;
   classic play, `MultipleTrackPlayer` (notes and program / CC7) and the arranger numbered channels themselves (filled

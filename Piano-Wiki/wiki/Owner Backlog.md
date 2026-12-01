@@ -178,8 +178,9 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
 - ✅ Prune merged branches (2026-11-28: 41 merged branches deleted on GitHub, the local ones and a stale agent
   worktree; only `main` left, plus `feat/particles-sparks-smoke` checked out in the owner's main folder). Rule since:
   merging a PR deletes its branch (AGENTS.md › Git).
-- ❓ Instrument presets (reverb/chorus/cutoff… per instrument) are never sent — only the program change.
-  Owner unsure (2026-11-22); left as is until they decide.
+- ✅ Instrument presets (chorus / cutoff / resonance / expression per instrument) were looked up but never sent.
+  Owner's decision (2026-12-01): **Effects only** — the Effects page is the one place for those four; the unused
+  table (`InstrumentHandler`) is deleted, the program change is sent as before.
 - ✅ (`fix/audio-thread-realtime`) `AudioHandler` allocated on every audio callback (a fresh `MidiBuffer`, one per
   active channel, `callAsync` for the no-SFZ notice) and could wait on `MidiHandler`'s lock: now reserved buffers
   (`MidiChannelSplitter`), a message-thread timer for the notice, and a try-lock (busy → next block).

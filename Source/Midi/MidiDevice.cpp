@@ -1,5 +1,4 @@
 #include "MidiHandler.h"
-#include "InstrumentHandler.h"
 #include "MidiDevicesDB.h"
 
 namespace MidiDeviceValues

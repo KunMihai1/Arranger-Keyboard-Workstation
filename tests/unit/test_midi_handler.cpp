@@ -2,7 +2,6 @@
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <juce_audio_basics/juce_audio_basics.h>
 #include "MidiHandler.h"
-#include "InstrumentHandler.h"
 #include "MidiRecordPlayer.h"
 
 namespace MidiHandlerTestValues

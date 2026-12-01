@@ -1,5 +1,4 @@
 #include "MidiHandler.h"
-#include "InstrumentHandler.h"
 #include "MidiDevicesDB.h"
 
 namespace MidiHandlerValues
@@ -7,7 +6,7 @@ namespace MidiHandlerValues
 	constexpr float silentVelocity = 0.0f;
 	constexpr float fullVelocity   = 1.0f;
 	constexpr int pitchWheelCentre = 0x2000;   // no bend
-	constexpr int presetSettleMs   = 5;
+	constexpr int programSettleMs  = 5;
 }
 
 /** Note span of each known keyboard size (lowest and highest MIDI note it sends). */
@@ -28,7 +27,7 @@ namespace InternalSynthQueue
 	constexpr int noTimeShift = 0;
 }
 
-MidiHandler::MidiHandler(MidiDevice& device, InstrumentHandler* instrumentH) : midiDevice{ device }, instrumentHandler{instrumentH}
+MidiHandler::MidiHandler(MidiDevice& device) : midiDevice{ device }
 {
 	for (auto& boundAction : triggerActionForNote)   // std::atomic starts unset: no note is a trigger
 		boundAction.store(TriggerBindings::noAction, std::memory_order_relaxed);
@@ -287,13 +286,8 @@ void MidiHandler::setProgramNumber(int toSetNumber, const juce::String& choice) 
 
 	if (auto midiOut = midiDevice.getDeviceOUT().lock())
 	{
-		if (instrumentHandler)
-		{
-			const auto& preset = instrumentHandler->getPreset(toSetNumber);
-
-			applyInstrumentPreset(toSetNumber, preset, choice);
-			juce::Thread::sleep(MidiHandlerValues::presetSettleMs);
-		}
+		sendProgramChange(toSetNumber, choice);
+		juce::Thread::sleep(MidiHandlerValues::programSettleMs);
 	}
 }
 
@@ -393,7 +387,7 @@ int MidiHandler::handlePlayableRange(const juce::String& vid, const juce::String
 }
 
 
-void MidiHandler::applyInstrumentPreset(int programNumber, std::vector<std::pair<int, int>> ccValues, const juce::String& choice)
+void MidiHandler::sendProgramChange(int programNumber, const juce::String& choice)
 {
 	int channel = HandChannels::leftHand;
 	if (choice.toLowerCase() == HandChoiceNames::right)
