@@ -140,6 +140,11 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
   owner: "looks ok"). Owner answers: menu on the Settings page, learn mode, a bound piano key is silent, PC defaults
   shipped (F1-F4 Var, 1-4 Fill, 5 Break, C V B Intro, N M , End, Space Start/Stop; Z / X stay the octave keys). Piano
   keys are per MIDI keyboard. [[Assignable Triggers Flow]]. **Owner to try:** the piano half (needs a hardware keyboard).
+  Fixed 2026-12-01 (`fix/controls-message-separator`, PR #99): owner's Debug launch hit JUCE's `String (const char*)`
+  assertion; the view's " · " separator was a static `juce::String` from UTF-8 bytes (also shown as " Â· ").
+- 🟡 **SFZ library Assign / Import in the new look** (owner, 2026-12-01, screenshot: "old UI looking"): owner picked a
+  sub-page of the Voices page reusing the Style page's `InstrumentPicker`; Import mappings the same LCD look; the
+  "Assigned" / "Done" popups become panel-screen messages; the old `InstrumentChooserComponent` goes.
 - Design (2026-11-23): owner picked direction A "Stage" (matte charcoal
   hardware panel), revised: slim panel, bigger centred screen, beat lamps in the app's colours, every
   feature on the panel or a page, realistic keys, real knobs/faders, new smooth Dust, six instrument
