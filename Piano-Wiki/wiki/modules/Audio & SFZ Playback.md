@@ -152,6 +152,15 @@ sfzero output → filter (CC74/71) → distortion (CC80) → chorus (CC93) → r
 > message checks a weak alive token. Before, detached `Thread::launch` loads wrote into a destroyed handler
 > when the app closed mid-load (`test_sfz_load_lifetime` crashed the runner).
 
+> [!key-insight] A replaced SFZ is freed by the message thread, never the audio thread (2026-12-01)
+> An `sfzero::Sound` owns every sample of its instrument, and each voice playing it holds a reference. A switch used to
+> `clearSounds()` straight away, so the samples were freed by whoever let go last: the audio thread when the old
+> instrument's last voice ended (measured 7.5 ms Release / 16.5 ms Debug in a 10.7 ms block — a dropout), or the
+> loader inside the synth lock the callback waits on (up to 2.9 ms). Now every old sound goes to `SoundRetirement`
+> first; the 250 ms timer (`releaseRetiredSounds`) frees the ones only that list still holds. Worst callback in the
+> same harness after: 0.82 ms. A per-channel lock (`sfzSwapLocks`) keeps the pool's parallel loads from swapping one
+> channel at once (a sound retired twice would never be freed). Load times with the owner's SFZs: 13–205 ms Release, 0.23–2 s Debug.
+
 > [!key-insight] The audio callback flushes denormals
 > `AudioHandler::audioDeviceIOCallbackWithContext` holds a `juce::ScopedNoDenormals`; JUCE's device layer
 > sets nothing. Without it, filters and level followers fed exact silence decay into denormals:

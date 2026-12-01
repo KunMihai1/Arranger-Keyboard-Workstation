@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Hot Cache"
-updated: 2026-11-28T01:30:00
+updated: 2026-12-01T18:30:00
 tags:
   - meta
   - hot
@@ -11,8 +11,9 @@ status: evergreen
 # Recent Context
 
 ## Last Updated
-2026-11-28. Merged #75–#81 (Recorder … finishes, Log in / Home look); sign-in part 2 (`feat/ui-sign-in`). **Supabase backend
-back** (2026-11-28): Log in checks the account with the server again; owner to confirm a real login. **Owner (2026-11-27): continue without stopping**;
+2026-12-01. **Real login confirmed** with the owner's account. Right-click glitch not reproducible.
+SFZ switch fixed (`fix/sfz-free-off-audio-thread`): the old instrument is freed by the message thread, not the audio
+thread. **Owner's SFZs: `Downloads/SFZ FILES.zip`**. Owner (2026-11-27): continue without stopping;
 agent commits / pushes / merges. Screen shared: screenshot first. `docs/superpowers/` is **local only**. Detail in [[log]].
 
 ## Working rules (from `AGENTS.md`)
@@ -30,7 +31,7 @@ Before finishing: Sonnet reviewer, then verify each of its claims yourself.
 - **`NoteLayer` draws on the GL render thread without the message lock**; motion in pure
   `NoteField`. Hiding it detaches the GL context. [[GL Overlay Rendering]].
 - Tests live in `ci/Tests.jucer`; exit code = failures, also check the `TOTAL` line.
-  Current: **unit 5981, arranger 770, integration 130 (+7 skipped), display 14**. Screen: 125 %.
+  Current: **unit 6003, arranger 770, integration 130 (+7 skipped), display 14**. Screen: 125 %.
 - Visual checks: screenshot/click the app's window by process id ; boards: `specs/assets/…/render/render.sh`.
 
 ## Build / Test
@@ -44,10 +45,11 @@ Before finishing: Sonnet reviewer, then verify each of its claims yourself.
 
 ## Active Threads / Next
 Full task list with states: [[Owner Backlog]].
-- ✅ No `juce::AlertWindow` left: `StageAlert` (page look, covers the scene, hides the GL note layer).
-- 🟡 **UI redesign** (spec `docs/superpowers/specs/2026-11-23-ui-redesign-design.md` + part 2): panel and
-  pages Style, Effects, Settings, Voices, Chord helper, Esc menu, Recorder, Sections, keys, Dust, finishes, Log in / Home, sign-in done (Login check waits on the backend). Owner: same look on every resolution; pages centred like the
-  panel; agent checks the running app **1:1** against the boards before finishing.
-- ✅ CC93 is `BbdChorus` (bucket-brigade, from `va-effects`); the delay time glides (Lagrange-3).
-- ✅ Missing-SFZ notice checked live (2026-11-28). 🟡 **Phase 7a manual sign-off 0/9** (owner: later).
-- 🟢 OpenGL crash parked (unreproducible); tripwire logs to `Desktop/piano_gl_errors.log`.
+- 🟡 **UI redesign** (spec `docs/superpowers/specs/2026-11-23-ui-redesign-design.md` + part 2): every page done; owner:
+  same look on every resolution, agent checks the running app **1:1** against the boards before finishing.
+- ⬜ **Assignable triggers** (owner idea): panel actions from a piano / PC key; needs a spec + owner answers first.
+- ❓ Instrument presets (33 programs: chorus / cutoff / resonance / expression) are looked up but never sent — explained
+  to the owner 2026-12-01; their call (send them, or delete the table).
+- ⬜ With the SFZs now here: arranger "sounds different" with SFZ; device changes while playing (needs a second device).
+- 🟡 Phase 7a manual sign-off 0/9 — the owner does it.
+- Local `Builds/` can lag new `.cpp`s (link errors): Projucer re-save first.

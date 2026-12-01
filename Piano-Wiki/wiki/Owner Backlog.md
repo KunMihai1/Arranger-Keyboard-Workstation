@@ -117,9 +117,10 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
   owner 2026-11-27 whether to keep the photo instead — no answer; spec decision followed, easy to revert).
 - ✅ **Sign-in part 2** (`feat/ui-sign-in`): remembered email (`LastEmail`) with *Not you?*, Home "Signed in as … ·
   Log out", no "logged in" box, escaped backend JSON (`BackendJson`), sign-up reads its reply (it never did).
-- 🟡 **Supabase backend back** (owner, 2026-11-28): the domain resolves; the auth proxy rejects a wrong password with
+- ✅ **Supabase backend back** (owner, 2026-11-28): the domain resolves; the auth proxy rejects a wrong password with
   `invalid_credentials`. `checkAccountWithServer = true` again (`feat/login-checks-server`): Log in asks the server.
-  **Owner to confirm:** a real login with their account (never seen working; the agent has no credentials). Set it
+  **Real login confirmed 2026-12-01** (owner's account, in the app): the right password reaches Home, a wrong one gets
+  the server's "Invalid login credentials". Set it
   back to false if the backend goes away again, or nobody gets in.
 - ⬜ Remember me (needs the auth proxy to accept `grant_type=refresh_token`, outside the repo) · Forgot password?
   (needs a reset endpoint) — both wait on the backend.
@@ -175,7 +176,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
   screen "No SFZ loaded for Acoustic Grand Piano (left hand) in style "DEFAULT Style"" (scrolls; it is a screen message
   since #84, not a popup). With External MIDI it never shows, as intended. Quirk: with no style open the screen says
   "No style" while the notice names the built-in default style the SFZ mapping uses.
-- ⬜ Phase 7a manual sign-off 0/9 (owner: later).
+- ⬜ Phase 7a manual sign-off 0/9 (owner does it, 2026-12-01).
 - ✅ Prune merged branches (2026-11-28: 41 merged branches deleted on GitHub, the local ones and a stale agent
   worktree; only `main` left, plus `feat/particles-sparks-smoke` checked out in the owner's main folder). Rule since:
   merging a PR deletes its branch (AGENTS.md › Git).
@@ -208,14 +209,14 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
 | Track playtime, send it for a website TOP list | ⬜ **switched off**: the only `PlaytimeTracker` creation (`MainComponent.cpp` ~595) is commented out, so nothing is sent. The tracker also ignores its interval argument (always 300 s). Corrected 2026-11-22; was marked ✅ |
 | Login / logout inside the app, persistent login (JSON in AppData) | 🟡 Log out + remembered email done (#82); the account check and a saved session wait on the backend (unreachable 2026-11-28). Before: Also: `LoginComponent::handleLogin()` returns before checking anything (Login always succeeds), and "Forgot Pass?" sends nothing |
 | Chord recognition, accompaniment follows the key | ✅ |
-| Right-click glitch on a style while playing | ⬜ needs a reproduction. Lead: `MyTabbedComponent::mouseDown` "Close Tab" removes a tab without telling `Display` (same state problem as the Home bug) and picks the tab from `x` although the tabs are vertical |
+| Right-click glitch on a style while playing | ✅ not reproducible (2026-12-01): the tabbed view it lived in (`MyTabbedComponent`) is gone. Live, while a style played: right-click, Rename, Delete another style, switch style, Delete the playing style — playback kept going, no crash, nothing stale |
 | JSON of last / most used styles | ⬜ |
 | Richer save dialog (track name, more fields) | ⬜ |
 | Detached threads → thread pool | ✅ 2026-11-28 (`fix/detached-load-threads`): only three of the sites were real hazards. `AudioHandler::loadSfz` runs on an owned `ThreadPool` (the destructor waits) with a weak alive token; the old code crashed a test that destroys the handler mid-load. The device-upload thread holds the client, not `this`. `KeyboardUI`'s note messages hold a `SafePointer`. The rest already use SafePointers, weak tokens or values. |
 | Equalizer | ⬜ |
 | SFZ with the playback system per channel | ✅ |
 | Check MIDI in/out and audio out changes while playing | ⬜ not verified live (no SFZ library / second device here) |
-| SFZ glitch when switching instrument mid-play (load time) | ⬜ not investigated (no SFZ library here) |
+| SFZ glitch when switching instrument mid-play (load time) | ✅ (2026-12-01, `fix/sfz-free-off-audio-thread`) the old instrument's samples were freed on the audio thread (7.5 ms Release / 16.5 ms Debug in a 10.7 ms block): now freed by the message thread. Loads: 13–205 ms Release, 0.23–2 s Debug (owner's SFZs in Downloads) |
 | Arranger "sounds different" with SFZ / does it use SFZ | 🟡 doubled output ruled out; found and fixed the SFZ queue backlog (PR #33). Sound on a real SFZ library not checked |
 | Arranger beat bar on the beat | ✅ |
 | "Notes information" for arranger notes (timestamp based) | ✅ kept as is (explained to the owner: the right-click table of a track's notes) |
