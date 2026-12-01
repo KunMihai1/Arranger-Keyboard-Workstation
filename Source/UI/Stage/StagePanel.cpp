@@ -38,6 +38,40 @@ namespace
     {
         return prefix + juce::String (number);
     }
+
+    /** The panel button (its component name) an action presses; empty for Tempo -/+ and Start / Stop, which
+        trigger() handles itself. Numbered sections follow the enum's order: intro1..intro3 = "Intro 1".."Intro 3". */
+    juce::String buttonNameFor (TriggerAction action)
+    {
+        using Action = TriggerAction;
+        auto within = [action] (Action first, Action last) { return action >= first && action <= last; };
+        auto numberFrom = [action] (Action first) { return firstNumber + static_cast<int> (action) - static_cast<int> (first); };
+
+        if (within (Action::intro1, Action::intro3)) return numbered (SectionGroupNames::introPrefix, numberFrom (Action::intro1));
+        if (within (Action::var1, Action::var4))     return numbered (SectionGroupNames::variationPrefix, numberFrom (Action::var1));
+        if (within (Action::fill1, Action::fill4))   return numbered (SectionGroupNames::fillPrefix, numberFrom (Action::fill1));
+        if (within (Action::end1, Action::end3))     return numbered (SectionGroupNames::endingPrefix, numberFrom (Action::end1));
+
+        switch (action)
+        {
+            case Action::breakSection: return SectionGroupNames::breakButton;
+            case Action::start:        return StagePanelNames::start;
+            case Action::stop:         return StagePanelNames::stop;
+            case Action::syncStart:    return StagePanelNames::syncStart;
+            case Action::autoFill:     return StagePanelNames::autoFill;
+            case Action::rec:          return StagePanelNames::rec;
+            case Action::partLeft:     return StagePanelNames::partLeft;
+            case Action::partRight:    return StagePanelNames::partRight;
+            case Action::home:         return StagePanelNames::home;
+            case Action::styles:       return StagePanelNames::styles;
+            case Action::voices:       return StagePanelNames::voices;
+            case Action::effects:      return StagePanelNames::effects;
+            case Action::settings:     return StagePanelNames::settings;
+            case Action::chords:       return StagePanelNames::chords;
+            case Action::recorder:     return StagePanelNames::file;
+            default:                   return {};
+        }
+    }
 }
 
 StagePanel::StagePanel (double styleTempo)
@@ -169,6 +203,31 @@ RubberButton& StagePanel::addScreenButton (const juce::String& buttonName, const
 float StagePanel::scaled (float referenceLength) const { return referenceLength * scale; }
 float StagePanel::scaled (int referenceLength) const   { return scaled (static_cast<float> (referenceLength)); }
 StageScreen& StagePanel::screen()                      { return stageScreen; }
+void StagePanel::trigger (TriggerAction action)
+{
+    if (action == TriggerAction::tempoDown || action == TriggerAction::tempoUp)
+    {
+        if (isHoldingTempo())
+            return;   // the held button is already stepping
+        stageScreen.beginTempoGesture();   // one step, heard once, as a short click on the button would be
+        stageScreen.stepTempo (action == TriggerAction::tempoUp ? StageMetrics::tempoStepUp : StageMetrics::tempoStepDown);
+        stageScreen.endTempoGesture();
+        return;
+    }
+
+    if (action == TriggerAction::startStop)
+        action = startButton->isLedOn() ? TriggerAction::stop : TriggerAction::start;   // the Start LED shows playing
+
+    const auto buttonName = buttonNameFor (action);
+    for (auto* child : getChildren())
+        if (auto* button = dynamic_cast<RubberButton*> (child); button != nullptr && button->getName() == buttonName)
+        {
+            if (button->onClick != nullptr)
+                button->onClick();
+            return;
+        }
+}
+
 bool StagePanel::isHoldingTempo() const                { return holdDirection != int {}; }
 
 void StagePanel::setScale (float newScale)

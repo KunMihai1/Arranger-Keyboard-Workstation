@@ -25,6 +25,7 @@
 #include "StageScreen.h"
 #include "StageWidgets.h"
 #include "PanelFinish.h"
+#include "Common/TriggerBindings.h"
 
 namespace StagePanelNames
 {
@@ -86,6 +87,10 @@ public:
     std::function<void (bool left)> onPart;
     std::function<void (QuickKnob, int value)> onQuickKnob;
     std::function<void (QuickKnob, int value)> onQuickKnobReleased;   ///< once per turn (and per wheel step): save then
+
+    /** Fires an action as its panel button would (spec 2026-12-01-assignable-triggers): presses the named button,
+        steps the tempo once (Tempo -/+), Start / Stop = Stop while playing, else Start. */
+    void trigger (TriggerAction action);
 
     /** True while a Tempo -/+ button is held and repeating. */
     bool isHoldingTempo() const;
