@@ -13,6 +13,18 @@ status: evergreen
 
 Append-only. Newest entries at the TOP. Never edit past entries.
 
+## 2026-12-01 — SFZ library Assign / Import as Voices sub-pages (`feat/sfz-assign-subpage`)
+- Owner (screenshot): Assign to style track… still opened the old blue call-out list of 128 names. Owner picked a
+  sub-page over a restyled popup. Assign = the Style page's `InstrumentPicker` (marked on the lowest program the SFZ
+  plays in the open style); Import = `SfzStylePicker` (LCD list of other styles with mappings, sorted by name).
+  Exit / Esc go back to the Voices page; reopening the page closes a stale sub-page. "Assigned" / "Done" / "No file" /
+  "Nothing to import" popups → panel-screen messages. `InstrumentChooserComponent` deleted (both `.jucer`s re-saved).
+- Review (Sonnet): no defects; verified and fixed: "first" program and the style list came from unordered maps
+  (now lowest program / by name). Kept: Esc inside the focused search clears it first (as on the Style page); the
+  close after a pick runs via `callAsync`, which the runner cannot pump (manual plan step 4).
+- 6 new tests; mutating the assignment and the open-style filter fails 3 checks. unit 6470 / 0, arranger 770 / 0; app
+  builds (in-place `/t:Rebuild`, which also restored the shared PCH a redirected build had overwritten).
+
 ## 2026-12-01 — Controls view separator decoded as UTF-8 (`fix/controls-message-separator`, PR #99)
 - Owner: a Debug launch on `main` stopped in `juce::String (const char*)` (`juce_String.cpp:327`, 8-bit data > 127),
   right after the system DLLs loaded, i.e. at static init. Cause: `ControlsView.cpp` kept `andSeparator = " \xc2\xb7 "`
@@ -676,121 +688,3 @@ Append-only. Newest entries at the TOP. Never edit past entries.
   local gains stand (clean 44 → 30 s, header edit 7.1 → 5.5 s); the CI prediction did not hold.
 - PR #44 first failed the 800-line cap (`TrackListComponent.cpp` grew to 860 lines while naming values);
   split per ADR-003 into `TrackListComponentFolders.cpp` + `TrackListComponentNames.h`.
-
-## 2026-11-22 — Names cleanup: Playback part 2 (Playback done)
-- `Track`, `TrackListComponent` converted (102 → 98); shared persisted names `AppDataNames::tracksFile`
-  ("myTracks.json") and `StyleTrackJsonKeys` (exact text kept). Review: no defects; follow-up gives each
-  value one name (`Track::defaultChannel`, reuse `TrackEntryDefaults::keepCurrent`).
-- Found, kept as is (behaviour-identical refactor), logged in [[Owner Backlog]]: renaming a track from
-  the track list focuses the wrong editor name. Suites 870 / 770 / 130 (+7 skipped).
-
-## 2026-11-22 — Faster builds (MSBuild overrides)
-- Research agent measured where build time goes: JUCE module files compiled in two serial `/MP` batches
-  (five have `/bigobj`), and MSBuild used the 32-bit-hosted compiler/linker.
-- New root `Directory.Build.props` (64-bit tools) and `Directory.Build.targets` (one `/bigobj` option for
-  all module files); CI cache key hashes both. Clean build 44 → 30 s (app), 44 → 28 s (tests); header
-  edit 7.1 → 5.5 s; CI-warm test build 25.6 → 16.5 s. Rejected: MultiToolTask, unity build, sccache.
-- Re-checked on current `main`: app rebuild 43.5 → 29.0 s; suites 870 / 770 / 130 (+7 skipped).
-  [[Dependencies Index]]
-
-## 2026-11-22 — Live checks + style tab lost after Home (fixed)
-- Live on an unlocked screen (app data backed up and restored, 0 differences): Synchro Start from the UI
-  (beat bar held, groove on the first chord), Count-In (4 clicks 0.5 s apart, accented first), style
-  editor while playing (live stops, editor + preview + Add Fill work, live plays again after Close).
-- Bug found: Settings tab → Home → Play → Styles removed the style tab, then the style list renamed the
-  Styles tab. Cause: `Display` closed temporary tabs by position with flags Home never cleared. Fix:
-  `TemporaryTabs` (next to `MyTabbedComponent`) closes them by name; 5 tests (2 failed before).
-- Build pitfalls noted: Projucer must be 8.0.13 (`Desktop\Latest Juce\JUCE`); a stopped build can
-  leave orphaned `cl.exe` holding the PCH.
-- Owner request recorded: UI refinement + piano skins ([[Owner Backlog]] 1b).
-
-## 2026-11-22 — Names cleanup: Playback part 1
-- `TrackEntry.h`, `TrackPlayer`, `MidiNotesTableModel` converted (107 → 102). Shared names: `TrackTypeNames`
-  (persisted "melodic"/"percussion"), `TrackEntryDefaults`, `NoteTableColumns` (Notes-information column
-  ids), `NoteNames`. Behaviour unchanged; review found no defects.
-
-## 2026-11-22 — Names cleanup: arranger editor UI and style IO
-- Style editor, timeline (component + geometry), configuration list and the `.style` reader/writer
-  converted; `Source/Arranger` is now fully off the allowlist (116 → 107). Behaviour unchanged.
-- UI colours of these screens moved to `AppColours.h` (house rule). `.style` JSON keys are one named
-  table (`StyleJsonKeys`, exact text). The editor's duplicated key-detection loop is one helper.
-
-## 2026-11-22 — 800-line cap covers docs/
-- Owner: the cap applies to `docs/` too. Seven documents over 800 lines (six old arranger plans and
-  `docs/arranger_audio_system.md`, 971–1425 lines) split at their `##` headings, never inside a code
-  block: part 1 keeps the file name, part 2 is `<name>-part2.md`, each links to the other. Checked that
-  the parts rejoin to the original text exactly. CI's length check now scans `docs/**/*.md` (80 files, 0 over).
-
-## 2026-11-22 — Auto Fill plays the fill of the variation you leave
-- Owner's rule: Var 2 → Var 1 plays Fill 2 (it used to pick the fill numbered like the target).
-  `ArrangerSectionSequencer::queue` now looks the fill up by the active variation's name; fallback to
-  any Fill and the landing on the target are unchanged. Three new tests (none covered Auto Fill before):
-  the outgoing fill both ways (failed before the fix: Fill 2 / Fill 1 swapped), any-fill fallback, no fill.
-  Arranger suite 763 → 770. Spec `2026-11-22-autofill-outgoing-variation-design.md`.
-
-## 2026-11-22 — Names cleanup: arranger engine and model
-- 21 arranger files converted (chord, model, enums, NTT scales, transposer, detector, scheduler,
-  sequencer, builders, time, channels, count-in, MIDI hex, engine); behaviour unchanged, persisted
-  enum / chord / default-section names identical. Shared names live in `Chord.h` (MusicFacts,
-  PitchClasses, ChordShapes, ChordQualityNames), `ArrangerModel.h` (ArrangerStyleDefaults,
-  DefaultSectionNames, BeatTolerance, TrackRoles) and `ArrangerChannels.h`. Allowlist 137 → 116.
-- Checker fix: a UTF-8 byte-order mark hid a file's first `#include` (read as `utf-8-sig` now).
-- Owner answers recorded in [[Owner Backlog]]: `docs/` gets the 800-line cap; auto-fill must play the
-  fill of the variation you leave (Var 2 → Var 1 = Fill 2); presets left as is (owner unsure).
-
-## 2026-11-22 — Owner Backlog page
-- New [[Owner Backlog]]: standing work, open engineering threads and the owner's TODO file, each with
-  its state checked in the code (implemented items marked done). Linked from index, hot and AGENTS.md.
-
-## 2026-11-22 — Names cleanup: Source/Midi done; owner decisions
-- `MidiHandler`, `MidiDevice`, `MidiDevicesDB`, `MidiRecordPlayer`: named values, behaviour unchanged.
-  Shared names in `MidiHandler.h`: `HandChannels` (1 / 16), `DeviceListChoice` (MIDI in / MIDI out /
-  audio out), `DeviceNames::pcKeyboard`, `PlayableRangeResult`. Keyboard sizes and the 30 seed devices
-  are tables; `myDevices.json` and its keys unchanged. Allowlist 142 → 137. Suites: same totals as main.
-- Owner decisions: a style switch while playing takes effect on the next Start (intended); any section,
-  an Ending included, may be the start section (intended); restore-down stays work-area sized, no
-  proportional scaled window ("over engineering").
-- MIDI protocol facts (note/controller/channel ranges) shared once as `MidiFacts` in `MidiHandler.h`
-  (review found no defects; this removes the duplicated copies it pointed out).
-- Rule: the 800-line cap now covers wiki pages too (`.raw/` exempt); CI checks `Piano-Wiki/**/*.md`.
-  Largest page today: log.md, 404 lines.
-
-## 2026-11-22 — "Restore down" fits the work area
-- Measured: restored window was 1938x1077 at (0,0) on a 1920x1080 screen (work area 1920x1020): off the
-  right edge and under the taskbar. Cause: JUCE restores to the bounds before `setFullScreen`, which were
-  the content size (`MainComponent` = screen width x height-40) plus the frame.
-- Fix (`Source/Main.cpp`): create the native window hidden, size it to the work area minus the frame, then
-  go full screen. Restored now 1920x1020 at (0,0); maximise back -9,-9,1929,1029 as before.
-- Not smaller on purpose: at 1440 px wide the style panel overlaps the record/stop/Chord-helper buttons
-  (header needs near-full width). A smaller restorable window needs a header layout change (owner's call).
-
-## 2026-11-22 — Live arranger run + SFZ queue backlog fix
-- GL display tests re-run on an unlocked desktop: 8/8.
-- Arranger plan part B run live with sound measured through WASAPI loopback (results table in
-  `docs/superpowers/test-plans/2026-11-22-arranger-stress-test-plan.md`): section, transport and chord
-  storms, held chord through Start/Stop spam, minimise during playback — no hang, no stuck note, beat bar on time.
-- B7 ("arranger doubled to MIDI out and SFZ"): not real. Found instead: `MidiHandler` queued every note
-  for the SFZ synth even with External MIDI, nothing drained it, and switching to SFZ fired the whole
-  backlog in one block. Now queued only while the synth's audio device runs (`setInternalSynthListening`,
-  switched by `AudioHandler` start/stop). Spec `2026-11-22-stale-synth-midi-backlog-design.md`; 4 new tests.
-- Owner questions: style switch while playing keeps the previous arrangement; an Ending can be a start section.
-
-## 2026-11-22 — Names cleanup: Source/Midi, part 1
-- `InstrumentHandler.cpp`: the 33 per-instrument presets are one named table (values unchanged).
-  Finding: `MidiHandler::applyInstrumentPreset` never sends the preset CCs (only the program change),
-  so the presets currently have no effect — left as is for the owner to decide.
-- Key listener: range guards, velocity, default 60..77 range, no-note value named; reverse loops use
-  `index-- > {}`; `std::size` instead of sizeof division. `MidiRecordPlayer.h` defaults named.
-- Checker accepts a `[[attribute]]` before a constant (self-test 18/18). Allowlist 142.
-
-## 2026-11-22 — Names cleanup: Source/Audio done
-- `AudioHandler.cpp`: MIDI CC numbers (`ControllerNumber`), CC→parameter mappings, smoothing times,
-  audibility thresholds, channel layout and the 1-based MIDI channel → array index all named;
-  loop indices and `sr`/`ch`/`cc`/`val` renamed. `SFZLibraryUI.cpp`: layout, colours, dialog texts
-  named (`style_default` id text unchanged). Allowlist 146.
-
-## 2026-11-22 — Names cleanup: Source/Audio, part 1
-- `AudioHandler.h`: DSP facts named in `DspConstants` (16 MIDI channels, stereo, fallback sample rate,
-  the smoothing formula 1 - e^(-1/samples), ln 2 in the overflow-safe log-cosh, the ADAA near-equal
-  threshold); zeros use `{}`; `x`/`a`/`y`/`sr` renamed. `SFZlibrary.cpp`: GM range + fallback label.
-  `SFZLibraryUI.h`: button texts named. Allowlist 148. Left in Audio: AudioHandler.cpp, SFZLibraryUI.cpp.

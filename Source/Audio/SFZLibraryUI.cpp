@@ -1,31 +1,19 @@
 #include "SFZLibraryUI.h"
-#include "Stage/StageAlert.h"
 #include "PersistedKeys.h"
 #include "UI/Voices/VoicesPageLayout.h"
 
 namespace SfzLibraryLayout
 {
-    // Style picker (Import mappings)
-    constexpr int   pickerRowHeight     = 28;
-    constexpr int   pickerWidth         = 320;
-    constexpr int   pickerHeight        = 360;
-    constexpr int   pickerMargin        = 6;
-    constexpr int   pickerHeaderHeight  = 22;
-    constexpr int   pickerHeaderGap     = 4;
-    constexpr int   pickerPromptHeight  = 34;
-    constexpr int   pickerPromptInsetX  = 8;
-    constexpr int   pickerPromptInsetY  = 6;
-    constexpr float pickerPromptFontSize = 13.0f;
-    constexpr float pickerRowFontSize   = 15.0f;
-    constexpr int   pickerRowTextInset  = 8;
-    constexpr int   textFromTop         = 0;
-    const juce::Colour pickerBackground { 0xff2a2a2a };
-
-    // Instrument chooser (Assign to style track)
-    constexpr int instrumentChooserWidth  = 300;
-    constexpr int instrumentChooserHeight = 400;
+    // Import mappings' style list, board px at scale 1: as wide as the instrument picker's search, eight LCD rows.
+    constexpr int styleListWidth = 400;
+    constexpr int headingToList  = 6;
+    constexpr int visibleRows    = 8;
+    constexpr int listPaddings   = 2;   // above and below the rows
 
     constexpr size_t oneInstrument = 1;   // more and the row says "N instruments"
+    constexpr int    noProgram     = -1;  // the SFZ plays nothing in the open style: the picker marks no program
+
+    int scaled (int boardLength, float scale) { return juce::roundToInt (static_cast<float> (boardLength) * scale); }
 }
 
 namespace SfzLibraryStrings
@@ -33,101 +21,23 @@ namespace SfzLibraryStrings
     // A style without an id stores its mappings under this id in SFZLibrary.json: keep the text.
     const juce::String defaultStyleId   = "style_default";
 
-    const juce::String pickerPrompt     = "Click a style to import its mappings:";
     const juce::String title            = "SFZ library";
     const juce::String instrumentsSuffix = " instruments";
 
-    const juce::String noFileTitle      = "No file selected";
-    const juce::String noFileMessage    = "Please select an SFZ file from the list first.";
-    const juce::String assignedTitle    = "Assigned";
-    const juce::String assignedToStyle  = "SFZ assigned to style: ";
-    const juce::String assignedInstrument = "\nInstrument: ";
-    const juce::String nothingTitle     = "Nothing to import";
-    const juce::String nothingMessage   = "No other styles with mappings found.";
-    const juce::String doneTitle        = "Done";
-    const juce::String importedInto     = "Mappings imported into: ";
+    const juce::String assignTitle      = "Assign ";
+    const juce::String importTitle      = "Import mappings";
+    const juce::String importHeading    = "Import mappings from";
+    const juce::String importHint       = "click a style";
+
+    const juce::String noFileMessage    = "Choose an SFZ in the list first";
+    const juce::String playsWord        = " plays ";
+    const juce::String inWord           = " in ";
+    const juce::String nothingMessage   = "No other style has mappings to import";
+    const juce::String importedInto     = "Mappings imported into ";
 
     const juce::String chooseFileTitle  = "Select SFZ File";
     const juce::String sfzFilePattern   = "*.sfz";
-
-    const juce::String openBracket      = " (";
-    const juce::String closeBracket     = ")";
 }
-
-//==============================================================================
-// Inline style picker used by the Import Config button
-
-namespace
-{
-
-class StyleChooserComponent : public juce::Component,
-                               public juce::ListBoxModel
-{
-public:
-    std::function<void(const juce::String& styleId)> onStyleChosen;
-
-    StyleChooserComponent(std::vector<std::pair<juce::String, juce::String>> styles)
-        : styles(std::move(styles))
-    {
-        using namespace SfzLibraryLayout;
-        listBox.setModel(this);
-        listBox.setRowHeight(pickerRowHeight);
-        addAndMakeVisible(listBox);
-        setSize(pickerWidth, pickerHeight);
-    }
-
-    ~StyleChooserComponent() override { listBox.setModel(nullptr); }
-
-    void resized() override
-    {
-        using namespace SfzLibraryLayout;
-        auto area = getLocalBounds().reduced(pickerMargin);
-        headerLabel.setBounds(area.removeFromTop(pickerHeaderHeight));
-        area.removeFromTop(pickerHeaderGap);
-        listBox.setBounds(area);
-    }
-
-    void paint(juce::Graphics& g) override
-    {
-        using namespace SfzLibraryLayout;
-        g.fillAll(pickerBackground);
-        g.setColour(juce::Colours::lightgrey);
-        g.setFont(pickerPromptFontSize);
-        g.drawText(SfzLibraryStrings::pickerPrompt,
-                   getLocalBounds().removeFromTop(pickerPromptHeight).reduced(pickerPromptInsetX, pickerPromptInsetY),
-                   juce::Justification::centredLeft, true);
-    }
-
-    int getNumRows() override { return (int)styles.size(); }
-
-    void paintListBoxItem(int row, juce::Graphics& g, int width, int height, bool selected) override
-    {
-        using namespace SfzLibraryLayout;
-        if (selected) g.fillAll(juce::Colours::coral);
-        g.setColour(selected ? juce::Colours::black : juce::Colours::peachpuff);
-        g.setFont(pickerRowFontSize);
-        if (row < (int)styles.size())
-            g.drawText(styles[row].second, pickerRowTextInset, textFromTop, width - pickerRowTextInset - pickerRowTextInset,
-                       height, juce::Justification::centredLeft, true);
-    }
-
-    void listBoxItemClicked(int row, const juce::MouseEvent&) override
-    {
-        if (row >= int {} && row < (int)styles.size() && onStyleChosen)
-        {
-            onStyleChosen(styles[row].first);
-            if (auto* callOutBox = findParentComponentOfClass<juce::CallOutBox>())
-                callOutBox->dismiss();
-        }
-    }
-
-private:
-    std::vector<std::pair<juce::String, juce::String>> styles;
-    juce::ListBox listBox;
-    juce::Label   headerLabel;
-};
-
-} // namespace
 
 //==============================================================================
 juce::String sfzAssignmentText (const SFZLibraryData& data, const juce::String& styleId, const juce::String& entryId)
@@ -148,12 +58,76 @@ juce::String sfzAssignmentText (const SFZLibraryData& data, const juce::String& 
 }
 
 //==============================================================================
+// SfzStylePicker
+
+SfzStylePicker::SfzStylePicker (std::vector<std::pair<juce::String, juce::String>> idsAndNames)
+    : styles (std::move (idsAndNames))
+{
+    list.setModel (this);
+    list.setColour (juce::ListBox::backgroundColourId, juce::Colours::transparentBlack);
+    list.setOutlineThickness (int {});
+    list.getViewport()->setScrollBarsShown (false, false, true, false);   // scrolls by wheel, as the LCD lists
+    addAndMakeVisible (list);
+    setScale (scale);
+}
+
+SfzStylePicker::~SfzStylePicker()
+{
+    list.setModel (nullptr);
+}
+
+void SfzStylePicker::setScale (float newScale)
+{
+    scale = newScale;
+    list.setRowHeight (SfzLibraryLayout::scaled (StageMetrics::lcdRowHeight, scale));
+    resized();
+    repaint();
+}
+
+void SfzStylePicker::chooseRow (int row)
+{
+    if (juce::isPositiveAndBelow (row, static_cast<int> (styles.size())) && onChosen)
+        onChosen (styles[static_cast<size_t> (row)].first);
+}
+
+int SfzStylePicker::getNumRows()
+{
+    return static_cast<int> (styles.size());
+}
+
+void SfzStylePicker::paintListBoxItem (int row, juce::Graphics& g, int width, int height, bool rowIsSelected)
+{
+    if (juce::isPositiveAndBelow (row, static_cast<int> (styles.size())))
+        StageLcd::paintRow (g, { width, height }, scale, styles[static_cast<size_t> (row)].second, {}, rowIsSelected);
+}
+
+void SfzStylePicker::listBoxItemClicked (int row, const juce::MouseEvent&)
+{
+    chooseRow (row);
+}
+
+void SfzStylePicker::paint (juce::Graphics& g)
+{
+    using namespace SfzLibraryLayout;
+    const auto heading = getLocalBounds().withWidth (scaled (styleListWidth, scale)).withHeight (scaled (StageMetrics::headingHeight, scale));
+    StageLcd::paintHeading (g, heading.toFloat(), scale, SfzLibraryStrings::importHeading, SfzLibraryStrings::importHint);
+    StageLcd::paintPanel (g, list.getBounds().expanded (int {}, scaled (StageMetrics::lcdListPadding, scale)).toFloat(), scale);
+}
+
+void SfzStylePicker::resized()
+{
+    using namespace SfzLibraryLayout;
+    auto area = getLocalBounds().withWidth (scaled (styleListWidth, scale));
+    area.removeFromTop (scaled (StageMetrics::headingHeight + headingToList, scale));
+    auto panel = area.removeFromTop (scaled (visibleRows * StageMetrics::lcdRowHeight + StageMetrics::lcdListPadding * listPaddings, scale));
+    list.setBounds (panel.reduced (int {}, scaled (StageMetrics::lcdListPadding, scale)));
+}
+
+//==============================================================================
 // SFZLibraryUI
 
 SFZLibraryUI::SFZLibraryUI(SFZLibraryManager& managerRef) : manager(managerRef)
 {
-    instrumentList = getGMInstrumentNames();
-
     libraryList.setModel(this);
     libraryList.setColour(juce::ListBox::backgroundColourId, juce::Colours::transparentBlack);
     libraryList.setOutlineThickness(int {});
@@ -163,8 +137,8 @@ SFZLibraryUI::SFZLibraryUI(SFZLibraryManager& managerRef) : manager(managerRef)
     for (auto* button : { &addFileButton, &assignButton, &importConfigButton })
         addAndMakeVisible(*button);
     addFileButton.onClick      = [this] { addFileButtonClicked(); };
-    assignButton.onClick       = [this] { assignButtonClicked(); };
-    importConfigButton.onClick = [this] { importConfigButtonClicked(); };
+    assignButton.onClick       = [this] { assignToStyleTrack(); };
+    importConfigButton.onClick = [this] { importMappings(); };
     setScale(scale);
 }
 
@@ -179,6 +153,10 @@ void SFZLibraryUI::setScale (float newScale)
     for (auto* button : { &addFileButton, &assignButton, &importConfigButton })
         button->setScale(scale);
     libraryList.setRowHeight(juce::roundToInt(static_cast<float>(StageMetrics::lcdRowHeight) * scale));
+    if (instrumentPage)
+        instrumentPage->setScale (scale);
+    if (stylePage)
+        stylePage->setScale (scale);
     resized();
     repaint();
 }
@@ -189,10 +167,26 @@ void SFZLibraryUI::refresh()
     libraryList.repaint();
 }
 
+void SFZLibraryUI::selectRow (int row)
+{
+    libraryList.selectRow (row);
+}
+
 juce::String SFZLibraryUI::currentStyleId() const
 {
     juce::String styleId = getCurrentStyleId ? getCurrentStyleId() : juce::String();
     return styleId.isEmpty() ? SfzLibraryStrings::defaultStyleId : styleId;
+}
+
+juce::String SFZLibraryUI::currentStyleName() const
+{
+    return getCurrentStyleName ? getCurrentStyleName() : StyleNames::defaultStyle;
+}
+
+void SFZLibraryUI::say (const juce::String& text)
+{
+    if (onMessage)
+        onMessage (text);
 }
 
 void SFZLibraryUI::paint(juce::Graphics& g)
@@ -251,32 +245,84 @@ void SFZLibraryUI::listBoxItemClicked(int row, const juce::MouseEvent& event)
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&libraryList).withMousePosition());
 }
 
-void SFZLibraryUI::assignButtonClicked()
+//==============================================================================
+// Sub-pages
+
+juce::Component* SFZLibraryUI::getSubPage() const
+{
+    if (instrumentPage)
+        return instrumentPage.get();
+    return stylePage.get();
+}
+
+juce::String SFZLibraryUI::getSubPageTitle() const
+{
+    return subPageTitle;
+}
+
+void SFZLibraryUI::subPageOpened (const juce::String& title)
+{
+    subPageTitle = title;
+    setScale (scale);
+    if (onSubPageChanged)
+        onSubPageChanged();
+}
+
+void SFZLibraryUI::closeSubPage()
+{
+    if (getSubPage() == nullptr)
+        return;
+    instrumentPage.reset();
+    stylePage.reset();
+    subPageTitle.clear();
+    if (onSubPageChanged)
+        onSubPageChanged();
+}
+
+void SFZLibraryUI::closeSubPageAfterClick()
+{
+    const juce::Component::SafePointer<SFZLibraryUI> safeThis (this);
+    juce::MessageManager::callAsync ([safeThis]
+    {
+        if (safeThis != nullptr)
+            safeThis->closeSubPage();
+    });
+}
+
+void SFZLibraryUI::assignToStyleTrack()
 {
     using namespace SfzLibraryStrings;
-    int selectedRow = libraryList.getSelectedRow();
-    if (selectedRow < int {} || selectedRow >= (int)manager.getEntries().size())
+    const int selectedRow = libraryList.getSelectedRow();
+    if (! juce::isPositiveAndBelow (selectedRow, manager.getEntries().size()))
     {
-        StageAlert::showMessage (noFileTitle, noFileMessage);
+        say (noFileMessage);
         return;
     }
 
-    const auto& entryId = manager.getEntries()[selectedRow].id;
-    const juce::String styleId = currentStyleId();
-    juce::String styleName = getCurrentStyleName ? getCurrentStyleName() : StyleNames::defaultStyle;
+    const auto& entry = manager.getEntries()[static_cast<size_t> (selectedRow)];
+    const auto entryId  = entry.id;
+    const auto fileName = entry.sfzPath.isNotEmpty() ? entry.getFile().getFileName() : entry.name;
+    const auto styleId  = currentStyleId();
 
-    auto chooser = std::make_unique<InstrumentChooserComponent>(instrumentList);
-    chooser->instrumentSelectedFunction = [this, styleId, styleName, entryId](int instrumentIndex, const juce::String& name)
+    // The picker marks the program this SFZ already plays in the open style (the lowest: the map is unordered).
+    int playing = SfzLibraryLayout::noProgram;
+    const auto style = manager.getData().styleMappings.find (styleId);
+    if (style != manager.getData().styleMappings.end())
+        for (const auto& [program, assignedEntry] : style->second)
+            if (assignedEntry == entryId && (playing == SfzLibraryLayout::noProgram || program < playing))
+                playing = program;
+
+    closeSubPage();
+    instrumentPage = std::make_unique<InstrumentPicker> (playing);
+    instrumentPage->onChosen = [this, styleId, entryId, fileName] (int program)
     {
-        manager.assignToStyleInstrument(styleId, instrumentIndex, entryId);
+        manager.assignToStyleInstrument (styleId, program, entryId);
         if (onLibraryChanged) onLibraryChanged();
         libraryList.repaint();
-
-        StageAlert::showMessage (assignedTitle, assignedToStyle + styleName + assignedInstrument + name + openBracket + juce::String(instrumentIndex) + closeBracket);
+        say (getGMInstrumentName (program) + playsWord + fileName + inWord + currentStyleName());
+        closeSubPageAfterClick();
     };
-
-    chooser->setSize(SfzLibraryLayout::instrumentChooserWidth, SfzLibraryLayout::instrumentChooserHeight);
-    juce::CallOutBox::launchAsynchronously(std::move(chooser), assignButton.getScreenBounds(), nullptr);
+    subPageOpened (assignTitle + fileName);
 }
 
 void SFZLibraryUI::addFileButtonClicked()
@@ -308,46 +354,38 @@ void SFZLibraryUI::removeEntry(int row)
     }
 }
 
-void SFZLibraryUI::importConfigButtonClicked()
+void SFZLibraryUI::importMappings()
 {
     using namespace SfzLibraryStrings;
     const juce::String currentId = currentStyleId();
 
-    const auto& mappings = manager.getData().styleMappings;
-
-    // Build list of source styles — all that have at least one mapping and aren't the current style
+    // The styles to import from: every one with at least one mapping, other than the open style.
     std::vector<std::pair<juce::String, juce::String>> sourceStyles;
-    for (const auto& entry : mappings)
+    for (const auto& [styleId, mappings] : manager.getData().styleMappings)
     {
-        if (entry.first != currentId && !entry.second.empty())
-        {
-            juce::String displayName = entry.first;
-            if (getStyleNameForId)
-            {
-                auto name = getStyleNameForId(entry.first);
-                if (name.isNotEmpty()) displayName = name;
-            }
-            sourceStyles.push_back({ entry.first, displayName });
-        }
+        if (styleId == currentId || mappings.empty())
+            continue;
+        const auto name = getStyleNameForId ? getStyleNameForId (styleId) : juce::String();
+        sourceStyles.push_back ({ styleId, name.isNotEmpty() ? name : styleId });
     }
 
     if (sourceStyles.empty())
     {
-        StageAlert::showMessage (nothingTitle, nothingMessage);
+        say (nothingMessage);
         return;
     }
+    std::sort (sourceStyles.begin(), sourceStyles.end(),   // the map is unordered: list by name
+               [] (const auto& first, const auto& second) { return first.second.compareNatural (second.second) < int {}; });
 
-    juce::String currentStyleName = getCurrentStyleName ? getCurrentStyleName() : currentId;
-
-    auto chooser = std::make_unique<StyleChooserComponent>(sourceStyles);
-    chooser->onStyleChosen = [this, currentId, currentStyleName](const juce::String& sourceId)
+    closeSubPage();
+    stylePage = std::make_unique<SfzStylePicker> (std::move (sourceStyles));
+    stylePage->onChosen = [this, currentId] (const juce::String& sourceId)
     {
-        manager.importMappingsFromStyle(sourceId, currentId);
+        manager.importMappingsFromStyle (sourceId, currentId);
         if (onLibraryChanged) onLibraryChanged();
         libraryList.repaint();
-
-        StageAlert::showMessage (doneTitle, importedInto + currentStyleName);
+        say (importedInto + currentStyleName());
+        closeSubPageAfterClick();
     };
-
-    juce::CallOutBox::launchAsynchronously(std::move(chooser), importConfigButton.getScreenBounds(), nullptr);
+    subPageOpened (importTitle);
 }

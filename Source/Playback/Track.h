@@ -34,7 +34,7 @@ namespace TrackStripText
  * It acts as a Subject for `TrackListener`, allowing other components to react
  * to updates such as instrument or volume changes.
  *
- * @see TrackListener, Subject, InstrumentChooserComponent
+ * @see TrackListener, Subject, InstrumentPicker
  */
 class Track : public juce::Component,
               private juce::MouseListener,
