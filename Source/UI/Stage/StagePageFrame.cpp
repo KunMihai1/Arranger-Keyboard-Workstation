@@ -23,13 +23,14 @@ void StagePageFrame::setScale (float newScale)
 {
     scale = newScale;
     exitButton.setScale (scale);
-    for (auto& action : actions)
-    {
-        if (auto* seg = dynamic_cast<SegButton*> (action.getComponent()))
-            seg->setScale (scale);
-        else if (auto* label = dynamic_cast<SilkLabel*> (action.getComponent()))
-            label->setScale (scale);
-    }
+    for (auto* list : { &actions, &leadingActions })
+        for (auto& action : *list)
+        {
+            if (auto* seg = dynamic_cast<SegButton*> (action.getComponent()))
+                seg->setScale (scale);
+            else if (auto* label = dynamic_cast<SilkLabel*> (action.getComponent()))
+                label->setScale (scale);
+        }
     resized();
     repaint();
 }
@@ -45,6 +46,21 @@ void StagePageFrame::setSubtitle (const juce::String& newSubtitle)
 {
     subtitle = newSubtitle;
     repaint();
+}
+
+void StagePageFrame::setLeadingActions (std::vector<juce::Component*> leftToRight)
+{
+    for (auto& action : leadingActions)
+        if (action != nullptr && action->getParentComponent() == this)
+            removeChildComponent (action.getComponent());
+
+    leadingActions.clear();
+    for (auto* action : leftToRight)
+    {
+        leadingActions.emplace_back (action);
+        addAndMakeVisible (action);
+    }
+    setScale (scale);
 }
 
 void StagePageFrame::setActions (std::vector<juce::Component*> leftToRight)
@@ -172,6 +188,17 @@ void StagePageFrame::resized()
         right -= width + gap;
     }
 
+    // After the title (and subtitle), one gap on: one seg group, the buttons touching.
+    auto left = getSubtitleBounds().getRight() + gap;
+    for (auto& action : leadingActions)
+    {
+        if (action == nullptr)
+            continue;
+        const auto width = actionWidth (*action);
+        action->setBounds (juce::Rectangle<float> (left, row.getY(), width, row.getHeight()).toNearestInt());
+        left += width;
+    }
+
     if (onLayoutContent != nullptr)
         onLayoutContent (getContentBounds(), scale);
 }
@@ -210,7 +237,11 @@ juce::Rectangle<float> StagePageFrame::getRuleBounds() const
 {
     using namespace StageMetrics;
     const auto row      = titleRow();
-    const auto ruleLeft = getSubtitleBounds().getRight() + scaled (rowGap);
+    auto textRight = getSubtitleBounds().getRight();
+    for (auto& action : leadingActions)
+        if (action != nullptr)
+            textRight = juce::jmax (textRight, static_cast<float> (action->getRight()));
+    const auto ruleLeft = textRight + scaled (rowGap);
     const auto right    = ruleRight();
     if (right - ruleLeft < scaled (minimumRuleLength))
         return {};

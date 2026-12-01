@@ -328,6 +328,10 @@
                 file="Source/UI/Stage/StagePanel.cpp"/>
           <FILE id="stgPnH" name="StagePanel.h" compile="0" resource="0"
                 file="Source/UI/Stage/StagePanel.h"/>
+        <FILE id="ctlVwH" name="ControlsView.h" compile="0" resource="0"
+              file="Source/UI/Stage/ControlsView.h"/>
+        <FILE id="ctlVwC" name="ControlsView.cpp" compile="1" resource="0"
+              file="Source/UI/Stage/ControlsView.cpp"/>
           <FILE id="stgPfC" name="StagePageFrame.cpp" compile="1" resource="0"
                 file="Source/UI/Stage/StagePageFrame.cpp"/>
           <FILE id="stgPfH" name="StagePageFrame.h" compile="0" resource="0"

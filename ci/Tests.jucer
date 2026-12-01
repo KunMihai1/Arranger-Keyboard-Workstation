@@ -173,6 +173,8 @@
               file="../tests/unit/test_trigger_keys.cpp"/>
         <FILE id="TrgCtl" name="test_trigger_controller.cpp" compile="1" resource="0"
               file="../tests/unit/test_trigger_controller.cpp"/>
+        <FILE id="CtlVew" name="test_controls_view.cpp" compile="1" resource="0"
+              file="../tests/unit/test_controls_view.cpp"/>
       </GROUP>
       <GROUP id="{B2C3D4E5-5555-6666-7777-888899990000}" name="Integration">
         <FILE id="HwMdDv" name="test_midi_device_hw.cpp" compile="1" resource="0"
@@ -514,6 +516,10 @@
                 file="../Source/UI/Stage/StagePanel.cpp"/>
           <FILE id="stgPnH" name="StagePanel.h" compile="0" resource="0"
                 file="../Source/UI/Stage/StagePanel.h"/>
+        <FILE id="ctlVwH" name="ControlsView.h" compile="0" resource="0"
+              file="../Source/UI/Stage/ControlsView.h"/>
+        <FILE id="ctlVwC" name="ControlsView.cpp" compile="1" resource="0"
+              file="../Source/UI/Stage/ControlsView.cpp"/>
           <FILE id="stgPfC" name="StagePageFrame.cpp" compile="1" resource="0"
                 file="../Source/UI/Stage/StagePageFrame.cpp"/>
           <FILE id="stgPfH" name="StagePageFrame.h" compile="0" resource="0"

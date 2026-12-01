@@ -290,7 +290,7 @@ void MainComponent::playButtonOnClick()
             return;
         }
 
-        openTriggerKeyboard(VID, PID);   // this keyboard's piano triggers
+        openTriggerKeyboard(VID, PID, name);   // this keyboard's piano triggers
 
 
 
