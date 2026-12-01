@@ -1,6 +1,6 @@
 {
-  "last_synced_commit": "8eae964",
-  "last_synced_branch": "feat/assignable-triggers",
+  "last_synced_commit": "5d88f48",
+  "last_synced_branch": "main",
   "last_synced_at": "2026-12-01",
-  "note": "Synced through 8eae964: assignable triggers (PC / piano keys for every panel action, Settings > Controls)."
+  "note": "Synced through 5d88f48: each track plays on its strip's channel (#97)."
 }
