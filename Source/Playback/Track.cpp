@@ -32,6 +32,7 @@ namespace
     constexpr int    firstTrackChannel   = 2;       // style tracks use channels 2..16
     constexpr int    lastTrackChannel    = 16;
     constexpr int    drumChannel         = 10;
+    constexpr int    firstSlot           = 1;       // slot 1 plays on firstTrackChannel, slot 2 on the next, ...
     constexpr float  halves              = 2.0f;
     constexpr float  noSquash            = 1.0f;   // Label minimum horizontal scale: cut, never squash
     constexpr int    firstProgram        = 0;
@@ -473,8 +474,6 @@ void Track::requestTrackSelection()
             safeThis->setUUID(chosen.uuid);
             safeThis->setTypeOfTrack(chosen.type);
             const bool percussion = chosen.type.trim() == TrackTypeNames::percussion;
-            if (percussion)
-                safeThis->channel = drumChannel;
 
             // The picked track's own instrument, not the previous track's: the strip's instrument is what plays
             // (and is written back to the track on Start), so a leftover one would replace the new track's sound.
@@ -531,6 +530,9 @@ void Track::setUUID(const juce::Uuid& newUUID)
 void Track::setTypeOfTrack(const juce::String& newType)
 {
     this->typeOfTrack = newType;
+    // The channel follows the slot, so picking, emptying or pasting one strip never moves another (the SFZ
+    // engine loads each strip's instrument on this channel, and playback plays the strip's track on it).
+    channel = newType.trim() == TrackTypeNames::percussion ? drumChannel : firstTrackChannel + slotNumber - firstSlot;
     refreshInstrumentCaption();
 }
 
@@ -562,8 +564,8 @@ double Track::getVolume() const
 void Track::copyFrom(const Track& other)
 {
     setNameLabel(other.getName());
+    setTypeOfTrack(other.getTypeOfTrack());   // first: it sets the channel the instrument is sent on
     setInstrumentNumber(other.getInstrumentNumber());
-    setTypeOfTrack(other.getTypeOfTrack());
     setVolumeSlider(other.getVolume());
     setVolumeLabel(juce::String(other.getVolume()));
     setUUID(other.getUsedID());

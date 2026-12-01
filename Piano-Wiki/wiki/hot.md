@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Hot Cache"
-updated: 2026-12-01T18:30:00
+updated: 2026-12-01T23:00:00
 tags:
   - meta
   - hot
@@ -12,7 +12,8 @@ status: evergreen
 
 ## Last Updated
 2026-12-01. **Real login confirmed** with the owner's account. Right-click glitch not reproducible.
-SFZ switch fixed (#95). **Assignable triggers** built (`feat/assignable-triggers`): PC / piano keys fire every panel
+SFZ switch fixed (#95). **Arranger "sounds different" with SFZ fixed**: every track plays on its strip's channel
+(`fix/sfz-track-channels`, live-checked). **Assignable triggers** built (#96): PC / piano keys fire every panel
 action, Settings › Controls. **Owner's SFZs: `Downloads/SFZ FILES.zip`**. Owner (2026-11-27): continue without stopping;
 agent commits / pushes / merges. Screen shared: screenshot first. `docs/superpowers/` is **local only**. Detail in [[log]].
 
@@ -31,7 +32,7 @@ Before finishing: Sonnet reviewer, then verify each of its claims yourself.
 - **`NoteLayer` draws on the GL render thread without the message lock**; motion in pure
   `NoteField`. Hiding it detaches the GL context. [[GL Overlay Rendering]].
 - Tests live in `ci/Tests.jucer`; exit code = failures, also check the `TOTAL` line.
-  Current: **unit 6440, arranger 770, integration 130 (+7 skipped), display 14**. Screen: 125 %.
+  Current: **unit 6453, arranger 770, integration 130 (+7 skipped), display 14**. Screen: 125 %.
 - Visual checks: screenshot/click the app's window by process id ; boards: `specs/assets/…/render/render.sh`.
 
 ## Build / Test
@@ -50,6 +51,7 @@ Full task list with states: [[Owner Backlog]].
 - ✅ **Assignable triggers** ([[Assignable Triggers Flow]]); owner to try the piano half on a hardware keyboard.
 - ❓ Instrument presets (33 programs: chorus / cutoff / resonance / expression) are looked up but never sent — explained
   to the owner 2026-12-01; their call (send them, or delete the table).
-- ⬜ With the SFZs now here: arranger "sounds different" with SFZ; device changes while playing (needs a second device).
+- ✅ Arranger "sounds different" with SFZ (strip channel = slot). ⬜ Device changes while playing (needs a second device).
+- Ponytail skills installed user-wide (owner: "use ponytail for anything"); repo rules win where they differ.
 - 🟡 Phase 7a manual sign-off 0/9 — the owner does it.
 - Local `Builds/` can lag new `.cpp`s (link errors): Projucer re-save first.

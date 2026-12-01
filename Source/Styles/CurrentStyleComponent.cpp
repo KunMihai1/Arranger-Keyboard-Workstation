@@ -105,6 +105,7 @@ bool CurrentStyleComponent::startPlaying()
     {
         // Phase 1: fixed 4/4; real time-signature wiring is Phase 2.
         ArrangerStyle style = ArrangerPatternBuilder::buildDemoMultiSectionStyle(selectedTracks, ArrangerStyleDefaults::beatsPerBar, ArrangerStyleDefaults::beatUnit, currentTempo);
+        applyLiveTrackSettings(style, allTracks);   // each track on its strip's channel (the builder numbers its own)
         arrangerEngine->setStyle(style);
         arrangerEngine->setBpm(currentTempo);   // user's tempo slider wins over the style's original tempo
         arrangerEngine->selectStartSection(pendingStartType, pendingStartName);  // begin on the chosen start
@@ -472,6 +473,11 @@ void CurrentStyleComponent::applyLiveTrackSettings(ArrangerStyle& style, const j
                     track.volume = live->getVolume();
                     if (live->getInstrumentNumber() != TrackEntryDefaults::notSet)
                         track.instrument = live->getInstrumentNumber();
+                    // Play on the strip's channel, where the SFZ engine loaded the strip's instrument; the
+                    // configuration's own channels were numbered when it was saved.
+                    track.channel = live->getChannel();
+                    for (auto& event : track.pattern)
+                        event.message.setChannel (track.channel);
                     break;
                 }
 }
