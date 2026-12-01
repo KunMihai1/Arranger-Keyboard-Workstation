@@ -2,7 +2,7 @@
 type: meta
 title: "Operations Log"
 created: 2026-06-06
-updated: 2026-11-28
+updated: 2026-12-01
 tags:
   - meta
   - log
@@ -12,6 +12,22 @@ status: evergreen
 # Operations Log
 
 Append-only. Newest entries at the TOP. Never edit past entries.
+
+## 2026-12-01 — Assignable triggers (`feat/assignable-triggers`)
+- Owner's idea (2026-11-23); answers today: Settings page, learn mode, a bound piano key is silent, PC defaults shipped.
+  Board `StageControls` approved ("looks ok"; the hint line reworded on request). [[Assignable Triggers Flow]].
+- 32 actions (every panel button + Start / Stop toggle). `TriggerBindings` (pure model, defaults F1-F4 Var · 1-4 Fill ·
+  5 Break · C V B Intro · N M , End · Space Start/Stop; **Z / X are the octave keys**, so the first draft's Z X C was
+  moved), `StagePanel::trigger` (presses the real button), `MidiHandler` silent note gate + note learn,
+  `TriggerKeyRouter` / `TriggerController` (once per press, never while typing, only on the play scene), `ControlsView`
+  (Settings › General | Controls; `StagePageFrame::setLeadingActions`).
+- The playing-range start / end notes (per style, start / stop playback) are a different feature, left unchanged.
+- Live: 1:1 with the board; learn, Tempo + fired twice from Q, clear, reset (asks first), persistence over a restart.
+  Seen live and fixed: the leading buttons kept the board size; General fields showed a pixel past the Controls view.
+- Sonnet review, verified and fixed: keys fired on Log in / Home (panel asleep); a release missed in the background
+  swallowed the next press; holding the just-learned key fired it; a late learned note could hit the next box.
+  Not fixed: AZERTY puts M (default End 2) on a note-key position.
+- unit 6440 / 0, arranger 770 / 0, integration 130 / 0 (+7 skipped). The piano half needs a hardware keyboard (owner).
 
 ## 2026-12-01 — SFZ switch: old instrument freed off the audio thread (`fix/sfz-free-off-audio-thread`)
 - Owner's TODO "SFZ glitch when switching instrument mid-play", unblocked by the owner's 10 SFZs. A local harness (real

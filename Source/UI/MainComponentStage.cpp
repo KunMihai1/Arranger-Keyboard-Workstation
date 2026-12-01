@@ -313,6 +313,8 @@ void MainComponent::layoutStage()
     stagePanel->setScale (stageRegions.scale);
     stagePanel->setBounds (stageRegions.panel);
 
+    if (keyboardReadout != nullptr)
+        keyboardReadout->setScale (stageRegions.scale);   // sized before the Settings frame lays its title row out
     for (auto* page : stagePageFrames())
         if (page != nullptr)
         {

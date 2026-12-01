@@ -115,6 +115,24 @@ namespace StagePalette
     static const juce::Colour miniBlack     { 0xff1a1a1c };
     static const juce::Colour miniBlackLit  { 0xffc27d14 };
 
+    // --- Controls page (board StageControls): PC keycaps, piano note boxes, the box learning a key ---
+    static const juce::Colour controlsRowLine   { 0xff2f3034 };
+    static const juce::Colour keycapTop         { 0xff4a4b50 };
+    static const juce::Colour keycapBottom      { 0xff323337 };
+    static const juce::Colour keycapBorder      { 0xff0d0e0f };
+    static const juce::Colour keycapDropEdge    { 0xff0b0b0c };
+    static const juce::Colour keycapHighlight   { 0x24ffffff };   // white 14 %
+    static const juce::Colour keycapText        { 0xffe4e5e7 };
+    static const juce::Colour keycapEmptyBorder { 0xff3d3f43 };
+    static const juce::Colour keycapEmptyText   { 0xff5d5f64 };
+    static const juce::Colour learnTop          { 0xffffb057 };
+    static const juce::Colour learnBottom       { 0xffe68a2e };
+    static const juce::Colour learnBorder       { 0xff6b3a0c };
+    static const juce::Colour learnText         { 0xff2a1604 };
+    static const juce::Colour learnGlow         { 0x8cffa03c };   // rgba(255, 160, 60, .55)
+    static const juce::Colour noteEmpty         { 0xff3a3d36 };
+    static const juce::Colour noteEmptyText     { 0xff6d7364 };
+
     // --- Beat lamps ---
     static const juce::Colour lampOff            { 0xff2b2c2f };
     static const juce::Colour lampDownbeatTop    { 0xffff7a66 };

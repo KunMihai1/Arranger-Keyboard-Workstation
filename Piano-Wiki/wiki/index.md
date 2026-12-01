@@ -51,6 +51,7 @@ See [[dependencies/_index|Dependencies Index]]. External libraries, versions, ri
 
 ## Flows — `wiki/flows/`
 See [[flows/_index|Flows Index]]. Data flows, signal paths, request paths.
+- [[Assignable Triggers Flow]] — PC / piano keys fire any panel action; Settings › Controls assigns them
 - [[Section Switch Flow]]
 
 ## Concepts — `wiki/concepts/`

@@ -1,6 +1,6 @@
 {
-  "last_synced_commit": "3c03d69",
-  "last_synced_branch": "fix/sfz-free-off-audio-thread",
+  "last_synced_commit": "8eae964",
+  "last_synced_branch": "feat/assignable-triggers",
   "last_synced_at": "2026-12-01",
-  "note": "Synced through 3c03d69: a replaced SFZ is freed off the audio thread; login confirmed; right-click glitch not reproducible."
+  "note": "Synced through 8eae964: assignable triggers (PC / piano keys for every panel action, Settings > Controls)."
 }

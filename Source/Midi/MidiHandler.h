@@ -8,6 +8,7 @@
 #include "InstrumentHandler.h"
 #include "DisplayListener.h"
 #include "Arranger/ChordDetector.h"
+#include "Common/TriggerBindings.h"
 #include <atomic>
 #include <functional>
 
@@ -458,6 +459,16 @@ public:
 	 */
 	void removeListener(MidiHandlerListener* listener) { listeners.remove(listener); }
 
+	// --- Piano triggers (spec 2026-12-01-assignable-triggers) -----------------------------------
+	/** The notes bound to actions (message thread; read per note-on on the MIDI thread). A bound note-on does not
+	    sound, reaches no listener, synth or chord recognition, and goes to onTriggerNote; its note-off passes. */
+	void setTriggerNotes(const TriggerBindings::NoteTable& table);
+	/** Called on the MIDI input thread with the bound action's index (TriggerAction); the host posts it on. */
+	std::function<void(int actionIndex)> onTriggerNote;
+	/** The next note-on goes to onNoteLearned (on the MIDI input thread) instead of playing; once. */
+	void beginNoteLearn(std::function<void(int note)> onNoteLearned);
+	void cancelNoteLearn();
+
 	/**
 	 * @brief Fills the provided MIDI buffer with the next block of MIDI messages
 	 * @param destBuffer Destination MIDI buffer to fill
@@ -600,6 +611,11 @@ private:
 	int leftHandBoundSetting = MidiHandlerSettings::notSet;
 	int rightHandBoundSetting = MidiHandlerSettings::notSet;
 	int transposeValue {};
+
+	std::array<std::atomic<int>, static_cast<size_t> (TriggerBindings::midiNoteCount)> triggerActionForNote;
+	std::function<void(int note)> noteLearnCallback;   // guarded by midiMutex
+	/** Takes a note-on that is a trigger or being learned (midiMutex held). True when it must not play. */
+	bool takeTriggerNote(int note);
 
 	// Phase 4: chord recognition fed from the live input. The detector lives on the input thread;
 	// only the resulting ArrangerChord crosses to the engine (via onChordChanged).

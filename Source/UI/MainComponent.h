@@ -29,6 +29,8 @@
 #include "LoginComponent.h"
 #include "PlaytimeTracker.h"
 #include "Stage/StagePanel.h"
+#include "Common/TriggerController.h"
+#include "Stage/ControlsView.h"
 #include "Stage/StageHomePage.h"
 #include "Stage/StageAlert.h"
 #include "Stage/StagePageFrame.h"
@@ -176,6 +178,8 @@ public:
      *  @param component Component that received the key
      */
     bool keyPressed(const juce::KeyPress& key, juce::Component* component) override;
+    /** Key releases: a held trigger key fires again on its next press (MainComponentTriggers.cpp). */
+    bool keyStateChanged(bool isKeyDown, juce::Component* component) override;
 
     /** @brief Reclaims keyboard focus on any non-text click so the PC keyboard
      *         can always keep playing after touching a button/pad/config browser. */
@@ -355,6 +359,11 @@ private:
     //==========================================================================
     // Stage panel: replaces the old header (MainComponentStage.cpp, plan 2026-11-23 task 7)
     void stagePanelInit();
+    void triggersInit();                                                         ///< MainComponentTriggers.cpp
+    void openTriggerKeyboard(const juce::String& vendorId, const juce::String& productId, const juce::String& keyboardName);
+    void controlsInit();                                                         ///< the Settings page's Controls view
+    void showSettingsControls(bool controls);                                    ///< General | Controls
+    void saveTriggers();
     void stagePagesInit();
     void layoutStage();                                  ///< regions from StageScale; called from resized()
     void paintStageStrips(juce::Graphics& g);            ///< felt under the panel, key slip under the keys
@@ -494,6 +503,12 @@ private:
     headerPanel headerPanel;   ///< no longer shown: its controls moved to the Stage panel and pages
 
     std::unique_ptr<StagePanel> stagePanel;
+    TriggerController triggers;   ///< assignable triggers: PC / piano keys for every panel action
+    juce::String triggerKeyboardName;                     ///< the open MIDI keyboard's name; empty: the PC keyboard
+    std::unique_ptr<ControlsView> controlsView;           ///< Settings page, Controls (board StageControls)
+    std::unique_ptr<SegButton> settingsGeneralButton, settingsControlsButton;
+    std::unique_ptr<SilkLabel> pianoKeysOfLabel;
+    std::unique_ptr<LcdReadout> keyboardReadout;
     std::unique_ptr<StagePageFrame> stylesPage, filePage, settingsPage, chordsPage, effectsPage, voicesPage;
     std::unique_ptr<RecorderContent> recorderContent;   ///< the Recorder page (board PageFile)
     juce::String lastMidiFileName;                      ///< the MIDI file played last, shown on the Recorder page

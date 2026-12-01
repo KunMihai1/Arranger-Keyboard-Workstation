@@ -163,6 +163,18 @@
               file="../tests/unit/test_sfz_switch_retirement.cpp"/>
         <FILE id="SfzLif" name="test_sfz_load_lifetime.cpp" compile="1" resource="0"
               file="../tests/unit/test_sfz_load_lifetime.cpp"/>
+        <FILE id="TrgBnd" name="test_trigger_bindings.cpp" compile="1" resource="0"
+              file="../tests/unit/test_trigger_bindings.cpp"/>
+        <FILE id="TrgPnl" name="test_stage_panel_triggers.cpp" compile="1" resource="0"
+              file="../tests/unit/test_stage_panel_triggers.cpp"/>
+        <FILE id="TrgMid" name="test_midi_trigger_notes.cpp" compile="1" resource="0"
+              file="../tests/unit/test_midi_trigger_notes.cpp"/>
+        <FILE id="TrgKey" name="test_trigger_keys.cpp" compile="1" resource="0"
+              file="../tests/unit/test_trigger_keys.cpp"/>
+        <FILE id="TrgCtl" name="test_trigger_controller.cpp" compile="1" resource="0"
+              file="../tests/unit/test_trigger_controller.cpp"/>
+        <FILE id="CtlVew" name="test_controls_view.cpp" compile="1" resource="0"
+              file="../tests/unit/test_controls_view.cpp"/>
       </GROUP>
       <GROUP id="{B2C3D4E5-5555-6666-7777-888899990000}" name="Integration">
         <FILE id="HwMdDv" name="test_midi_device_hw.cpp" compile="1" resource="0"
@@ -504,6 +516,10 @@
                 file="../Source/UI/Stage/StagePanel.cpp"/>
           <FILE id="stgPnH" name="StagePanel.h" compile="0" resource="0"
                 file="../Source/UI/Stage/StagePanel.h"/>
+        <FILE id="ctlVwH" name="ControlsView.h" compile="0" resource="0"
+              file="../Source/UI/Stage/ControlsView.h"/>
+        <FILE id="ctlVwC" name="ControlsView.cpp" compile="1" resource="0"
+              file="../Source/UI/Stage/ControlsView.cpp"/>
           <FILE id="stgPfC" name="StagePageFrame.cpp" compile="1" resource="0"
                 file="../Source/UI/Stage/StagePageFrame.cpp"/>
           <FILE id="stgPfH" name="StagePageFrame.h" compile="0" resource="0"
@@ -521,6 +537,8 @@
         <FILE id="mcStge" name="MainComponentStage.cpp" compile="1" resource="0" file="../Source/UI/MainComponentStage.cpp"/>
         <FILE id="mcFrnt" name="MainComponentFront.cpp" compile="1" resource="0" file="../Source/UI/MainComponentFront.cpp"/>
         <FILE id="mcVoic" name="MainComponentVoices.cpp" compile="1" resource="0" file="../Source/UI/MainComponentVoices.cpp"/>
+        <FILE id="mcTrig" name="MainComponentTriggers.cpp" compile="1" resource="0"
+              file="../Source/UI/MainComponentTriggers.cpp"/>
         <FILE id="splWdg" name="MainComponentWidgets.cpp" compile="1" resource="0" file="../Source/UI/MainComponentWidgets.cpp"/>
         <FILE id="splTPS" name="MainComponentPlayback.cpp" compile="1" resource="0" file="../Source/UI/MainComponentPlayback.cpp"/>
         <FILE id="DXD47A" name="SoundEffectWindowComponent.cpp" compile="1"
@@ -699,6 +717,16 @@
               file="../Source/Common/DisplayListener.h"/>
         <FILE id="VWVIRr" name="HelperFunctions.cpp" compile="1" resource="0"
               file="../Source/Common/HelperFunctions.cpp"/>
+        <FILE id="trgBnH" name="TriggerBindings.h" compile="0" resource="0"
+              file="../Source/Common/TriggerBindings.h"/>
+        <FILE id="trgBnC" name="TriggerBindings.cpp" compile="1" resource="0"
+              file="../Source/Common/TriggerBindings.cpp"/>
+        <FILE id="trgKrH" name="TriggerKeyRouter.h" compile="0" resource="0"
+              file="../Source/Common/TriggerKeyRouter.h"/>
+        <FILE id="trgCtH" name="TriggerController.h" compile="0" resource="0"
+              file="../Source/Common/TriggerController.h"/>
+        <FILE id="trgCtC" name="TriggerController.cpp" compile="1" resource="0"
+              file="../Source/Common/TriggerController.cpp"/>
         <FILE id="G3Jvlk" name="FileSystemInterface.h" compile="0" resource="0"
               file="../Source/Common/FileSystemInterface.h"/>
         <FILE id="J64Aky" name="HelperFunctions.h" compile="0" resource="0"

@@ -66,6 +66,13 @@ namespace StagePageFrameTestValues
     const juce::String sectionsSubtitle = "Style 1 - cut sections out of your recording";
     constexpr float    squeezedRule     = 6.0f;
     constexpr float    roomyRule        = 200.0f;
+
+    // Board StageControls: Settings, then the General | Controls seg group one gap after the title (buttons touching),
+    // and the rule from one gap after the group.
+    const juce::String leadingAfterTitle = "leading actions follow the title one gap on, touching, and the rule starts after them";
+    const juce::String settingsTitle     = "Settings";
+    const juce::String generalLabel      = "General";
+    const juce::String controlsLabel     = "Controls";
 }
 
 class StagePageFrameTest : public juce::UnitTest
@@ -141,6 +148,29 @@ public:
             frame.setSize (boardWidth, boardPageHeight);
             const auto subtitle = frame.getSubtitleBounds();
             expectWithinAbsoluteError (subtitle.getX(), frame.getTitleBounds().getRight() + notesRowGap, static_cast<float> (positionTolerance));
+        }
+
+        beginTest (leadingAfterTitle);
+        {
+            StagePageFrame frame { settingsTitle };
+            SegButton general  { generalLabel, SegButton::Style::seg, true };
+            SegButton controls { controlsLabel, SegButton::Style::seg, true };
+            frame.setLeadingActions ({ &general, &controls });
+            frame.setScale (referenceScale);
+            frame.setSize (boardWidth, boardPageHeight);
+            expect (general.getParentComponent() == &frame && controls.getParentComponent() == &frame);
+            expectWithinAbsoluteError (static_cast<float> (general.getX()), frame.getTitleBounds().getRight() + styleRowGap,
+                                       static_cast<float> (positionTolerance));
+            expectEquals (controls.getX(), general.getRight());
+            expectEquals (general.getY(), boardRowTop);
+            expectWithinAbsoluteError (frame.getRuleBounds().getX(), static_cast<float> (controls.getRight() + styleRowGap),
+                                       static_cast<float> (positionTolerance));
+
+            const auto boardWidthOfGeneral = general.getExactWidth();
+            frame.setScale (ownerScale);   // seen live: the leading buttons kept the board's size
+            frame.setSize (pageWidth, pageHeight);
+            expectWithinAbsoluteError (static_cast<float> (general.getWidth()), boardWidthOfGeneral * ownerScale,
+                                       static_cast<float> (positionTolerance));
         }
 
         beginTest (centredLikePanel);

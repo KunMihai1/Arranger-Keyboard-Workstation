@@ -38,6 +38,10 @@ public:
         right-aligned before Exit. The previous ones are taken off the frame. */
     void setActions (std::vector<juce::Component*> leftToRight);
 
+    /** Title-row controls right after the title (and subtitle), one gap on: one seg group, the buttons touching
+        (board StageControls: Settings  General | Controls). The rule starts one gap after them. */
+    void setLeadingActions (std::vector<juce::Component*> leftToRight);
+
     /** The board's gap between title-row items and from the title row to the content: 14 on the Style
         page, 12 on the track picker and notes pages. */
     void setRowGap (int newBoardGap);
@@ -70,6 +74,7 @@ private:
 
     juce::String title, subtitle;
     std::vector<juce::Component::SafePointer<juce::Component>> actions;
+    std::vector<juce::Component::SafePointer<juce::Component>> leadingActions;
     SegButton exitButton { StagePageFrameText::exit, SegButton::Style::seg };
     int rowGap { StageMetrics::pageRowGap };
     float scale { StageMetrics::referenceScale };

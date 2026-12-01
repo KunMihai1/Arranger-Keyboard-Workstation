@@ -71,6 +71,9 @@ bool KeyboardListener::keyPressed(const juce::KeyPress& key, juce::Component*)
     if (!this->isKeyBoardInput)
         return false;
 
+    if (isTriggerKey && isTriggerKey(key))
+        return false;   // bound to a trigger: the host fires its action; it plays no note
+
     int midiNote = mapKeyMidi(key);
 
     auto it = std::find(allPressedKeys.begin(), allPressedKeys.end(), midiNote);
