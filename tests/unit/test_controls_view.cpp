@@ -12,7 +12,7 @@ namespace ControlsViewTestValues
 
     const juce::String layoutLikeBoard   = "at scale 1 the columns, rows and boxes sit where the board has them";
     const juce::String layoutScales      = "the layout scales with the page";
-    const juce::String boxTexts          = "boxes show the key / note, a dash when empty, Press… / Play… while learning";
+    const juce::String boxTexts          = "boxes show the key / note, a dash when empty, Press... / Play... while learning";
     const juce::String learnPcKey        = "click a PC box then press a key: it is bound and saved once";
     const juce::String movedKeyIsNamed   = "a key taken from another action says so";
     const juce::String noteKeyWarns      = "binding a PC note key warns that it stops sounding";
@@ -23,6 +23,7 @@ namespace ControlsViewTestValues
     const juce::String hidingCancels     = "leaving the view stops a piano learn";
     const juce::String heldKeySwallowed  = "the key just learned, still held, does not fire on auto-repeat (review)";
     const juce::String lateNoteIgnored   = "a note for an earlier learn does not land on the box learning now (review)";
+    const juce::String twoPartsJoined    = "a moved note key's two messages are joined by a middle dot, not mis-decoded bytes";
     constexpr int lowestD = 26;
 
     constexpr float referenceScale = 1.0f;
@@ -57,6 +58,8 @@ namespace ControlsViewTestValues
     const char* const  playTextUtf8 = "Play\xe2\x80\xa6";
     const juce::String playText { juce::String::fromUTF8 (playTextUtf8) };
     const juce::String lowestCText     = "C1";
+    const char* const  middleDotSeparatorUtf8 = " \xc2\xb7 ";
+    const juce::String middleDotSeparator { juce::String::fromUTF8 (middleDotSeparatorUtf8) };   // mis-decoded it reads " A-circumflex + middle dot "
 
     const juce::String keyboardName = "USB MIDI keyboard";
     constexpr int lowestC = 24;
@@ -240,6 +243,16 @@ public:
             if (rig.pendingNote != nullptr)
                 rig.pendingNote (lowestD);
             expectEquals (rig.bindings.pianoNote (TriggerAction::var3), lowestD);
+        }
+
+        beginTest (twoPartsJoined);
+        {
+            Rig rig;
+            rig.view.isNoteKey = [] (const juce::KeyPress& key) { return key == functionOne; };   // F1: Var 1's key and a note key
+            rig.view.beginLearn (TriggerAction::tempoUp, ControlsView::Input::pcKey);
+            rig.view.keyPressed (functionOne);
+            expectEquals (rig.messages.size(), oneCall);
+            expect (rig.messages[int {}].contains (middleDotSeparator), rig.messages[int {}]);
         }
 
         beginTest (hidingCancels);

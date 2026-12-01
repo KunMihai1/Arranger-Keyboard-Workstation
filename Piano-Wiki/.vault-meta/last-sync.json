@@ -1,6 +1,6 @@
 {
-  "last_synced_commit": "5d88f48",
-  "last_synced_branch": "main",
+  "last_synced_commit": "40ab577",
+  "last_synced_branch": "fix/controls-message-separator",
   "last_synced_at": "2026-12-01",
-  "note": "Synced through 5d88f48: each track plays on its strip's channel (#97)."
+  "note": "Synced through 40ab577: Controls view separator decoded as UTF-8 (#99)."
 }

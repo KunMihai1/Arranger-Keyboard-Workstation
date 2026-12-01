@@ -13,6 +13,15 @@ status: evergreen
 
 Append-only. Newest entries at the TOP. Never edit past entries.
 
+## 2026-12-01 — Controls view separator decoded as UTF-8 (`fix/controls-message-separator`, PR #99)
+- Owner: a Debug launch on `main` stopped in `juce::String (const char*)` (`juce_String.cpp:327`, 8-bit data > 127),
+  right after the system DLLs loaded, i.e. at static init. Cause: `ControlsView.cpp` kept `andSeparator = " \xc2\xb7 "`
+  as a file-scope `juce::String` (ASCII constructor), from `0b43b0b`; the joined panel message also read " Â· ".
+- Fix: `const char* const andSeparatorUtf8` + `String::fromUTF8` at its one use (the file's own pattern). Test name
+  with a raw "…" in `test_controls_view.cpp` made ASCII. Review: no other `juce::String` from non-ASCII narrow bytes.
+- New test fails on the old conversion ("… (no longer Var 1) Â· F1 no longer plays a note"), passes with the fix.
+  unit 6448 / 0 (+2), arranger 770 / 0; app builds.
+
 ## 2026-12-01 — Instrument presets removed: Effects only (`refactor/remove-instrument-presets`)
 - Owner's decision after the explanation: the Effects page alone sets chorus / brightness / resonance / expression per
   hand and style. The 33-program preset table (`InstrumentHandler`) was looked up on every hand program change and
