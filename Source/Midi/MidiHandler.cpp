@@ -30,15 +30,61 @@ namespace InternalSynthQueue
 
 MidiHandler::MidiHandler(MidiDevice& device, InstrumentHandler* instrumentH) : midiDevice{ device }, instrumentHandler{instrumentH}
 {
+	for (auto& boundAction : triggerActionForNote)   // std::atomic starts unset: no note is a trigger
+		boundAction.store(TriggerBindings::noAction, std::memory_order_relaxed);
 }
 
 MidiHandler::~MidiHandler()
 {
 }
 
+void MidiHandler::setTriggerNotes(const TriggerBindings::NoteTable& table)
+{
+	for (size_t noteIndex {}; noteIndex < table.size(); ++noteIndex)
+		triggerActionForNote[noteIndex].store(table[noteIndex], std::memory_order_relaxed);
+}
+
+void MidiHandler::beginNoteLearn(std::function<void(int note)> onNoteLearned)
+{
+	const juce::ScopedLock lock(midiMutex);
+	noteLearnCallback = std::move(onNoteLearned);
+}
+
+void MidiHandler::cancelNoteLearn()
+{
+	const juce::ScopedLock lock(midiMutex);
+	noteLearnCallback = nullptr;
+}
+
+bool MidiHandler::takeTriggerNote(int note)
+{
+	if (noteLearnCallback != nullptr)
+	{
+		auto learned = std::move(noteLearnCallback);   // once: the next note plays again
+		noteLearnCallback = nullptr;
+		learned(note);
+		return true;
+	}
+
+	if (! juce::isPositiveAndBelow(note, TriggerBindings::midiNoteCount))
+		return false;
+
+	const int actionIndex = triggerActionForNote[static_cast<size_t>(note)].load(std::memory_order_relaxed);
+	if (actionIndex == TriggerBindings::noAction)
+		return false;
+
+	if (onTriggerNote)
+		onTriggerNote(actionIndex);
+	return true;
+}
+
 void MidiHandler::handleIncomingMidiMessage(juce::MidiInput* source, const juce::MidiMessage& message)
 {
 	const juce::ScopedLock lock(midiMutex);
+
+	// A piano trigger, or a note the Controls page is learning: it fires / is taken instead of playing.
+	if (message.isNoteOn() && takeTriggerNote(message.getNoteNumber()))
+		return;
 
 	juce::MidiMessage processedMessage = message;
 

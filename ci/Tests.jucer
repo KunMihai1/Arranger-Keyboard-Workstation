@@ -167,6 +167,8 @@
               file="../tests/unit/test_trigger_bindings.cpp"/>
         <FILE id="TrgPnl" name="test_stage_panel_triggers.cpp" compile="1" resource="0"
               file="../tests/unit/test_stage_panel_triggers.cpp"/>
+        <FILE id="TrgMid" name="test_midi_trigger_notes.cpp" compile="1" resource="0"
+              file="../tests/unit/test_midi_trigger_notes.cpp"/>
       </GROUP>
       <GROUP id="{B2C3D4E5-5555-6666-7777-888899990000}" name="Integration">
         <FILE id="HwMdDv" name="test_midi_device_hw.cpp" compile="1" resource="0"
