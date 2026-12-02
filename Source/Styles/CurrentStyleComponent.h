@@ -303,6 +303,8 @@ public:
 
     struct TrackChannelInstrument { int channel; int instrument; };
     std::vector<TrackChannelInstrument> getTrackChannelInstruments() const;
+    /** The style's drum kit name for every strip (a percussion strip shows it); empty = none. */
+    void setDrumKitName(const juce::String& kitName);
 
     /**
      * @brief Synchronizes volume changes across all percussion tracks.

@@ -16,18 +16,45 @@ namespace SfzLibraryText
     inline const char* const assignToStyleUtf8 = "Assign to style track\xe2\x80\xa6";
     inline const char* const importConfigUtf8 = "Import mappings\xe2\x80\xa6";
     inline const juce::String removeFile      = "Remove";
+    inline const juce::String drumKit         = "Drum kit (channel 10)";
+    inline const juce::String drumKitRow      = "Drum kit";   ///< what the row says when the entry is the open style's kit
+    inline const char* const  currentMarkUtf8 = "\xe2\x97\x82";   // U+25C2, as the instrument picker: the choice in use
 }
 
-/** What an entry plays in a style: the General MIDI instrument it is assigned to, "N instruments" for several,
-    nothing when it is not assigned there. */
+/** What an entry plays in a style: the General MIDI instrument it is assigned to, "Drum kit" when it is the style's
+    kit, "N instruments" for several, nothing when it is not assigned there. */
 juce::String sfzAssignmentText (const SFZLibraryData& data, const juce::String& styleId, const juce::String& entryId);
 
-/** Import mappings' sub-page: a heading and an LCD list of the styles to import from; a click picks one. */
+/** Assign's sub-page: the Style page's instrument picker, plus a "Drum kit (channel 10)" button beside its search box
+    (lit when the SFZ already is the open style's kit). Drums have no program to pick, so the kit is a separate choice. */
+class SfzAssignPage : public InstrumentPicker
+{
+public:
+    SfzAssignPage (int currentProgram, bool isDrumKit);
+
+    std::function<void()> onDrumKitChosen;
+
+    void setScale (float newScale);   ///< the picker's and the button's
+    void chooseDrumKit();             ///< what the button does
+    bool isDrumKitLit() const;
+
+    void resized() override;
+
+private:
+    SegButton drumKitButton { SfzLibraryText::drumKit, SegButton::Style::seg, true };
+    float scale { StageMetrics::referenceScale };
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SfzAssignPage)
+};
+
+/** A heading and an LCD list of named choices; a click picks one. Import mappings lists the styles to import from,
+    the Style page's drum strip the drum kits (the current one marked). */
 class SfzStylePicker : public juce::Component, public juce::ListBoxModel
 {
 public:
-    /** Style ids and the names shown for them. */
-    explicit SfzStylePicker (std::vector<std::pair<juce::String, juce::String>> idsAndNames);
+    /** Ids and the names shown for them; the row whose id is currentId is marked (none when it is empty). */
+    SfzStylePicker (std::vector<std::pair<juce::String, juce::String>> idsAndNames, const juce::String& headingText,
+                    const juce::String& hintText, const juce::String& currentId = {});
     ~SfzStylePicker() override;
 
     std::function<void (const juce::String& styleId)> onChosen;
@@ -43,6 +70,7 @@ public:
 
 private:
     std::vector<std::pair<juce::String, juce::String>> styles;
+    juce::String heading, hint, current;
     juce::ListBox list;
     float scale { StageMetrics::referenceScale };
 
@@ -100,7 +128,7 @@ private:
     SegButton assignButton       { juce::String::fromUTF8 (SfzLibraryText::assignToStyleUtf8), SegButton::Style::seg };
     SegButton importConfigButton { juce::String::fromUTF8 (SfzLibraryText::importConfigUtf8), SegButton::Style::seg };
     std::unique_ptr<juce::FileChooser> fileChooser;
-    std::unique_ptr<InstrumentPicker> instrumentPage;
+    std::unique_ptr<SfzAssignPage> instrumentPage;
     std::unique_ptr<SfzStylePicker> stylePage;
     juce::String subPageTitle;
     float scale { StageMetrics::referenceScale };

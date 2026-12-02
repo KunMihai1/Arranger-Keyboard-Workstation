@@ -197,6 +197,13 @@ std::vector<CurrentStyleComponent::TrackChannelInstrument> CurrentStyleComponent
     return result;
 }
 
+void CurrentStyleComponent::setDrumKitName(const juce::String& kitName)
+{
+    // Every strip, not only the percussion ones: a strip that is given a drum track later already knows it.
+    for (auto* track : allTracks)
+        track->setDrumKitName(kitName);
+}
+
 void CurrentStyleComponent::syncPercussionTracksVolumeChange(double newVolume)
 {
     for (auto& track : allTracks)

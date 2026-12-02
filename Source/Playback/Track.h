@@ -81,9 +81,12 @@ public:
     void setSlotNumber(int oneBasedSlot);
     void setScale(float newScale);
 
-    /** What the instrument button reads: the General MIDI name when one is set, "Drums" on a percussion
-        track, "As recorded" with none set, an em dash on an empty slot. */
+    /** What the instrument button reads: the General MIDI name when one is set, the drum kit's name (or "Drums")
+        on a percussion track, "As recorded" with none set, an em dash on an empty slot. */
     juce::String instrumentCaption() const;
+
+    /** The open style's drum kit, shown on the button while this strip holds a percussion track; empty = none. */
+    void setDrumKitName(const juce::String& kitName);
 
     /** A click on the name: asks the host for a track; the picked one replaces this strip's (takeChosenTrack). */
     void requestTrackSelection();
@@ -148,6 +151,9 @@ public:
 
     /** @brief Opens the instrument chooser popup. */
     void openInstrumentChooser();
+
+    /** A drum strip's button: the Style page's drum kit list. False outside the Style page (nothing to open). */
+    bool openDrumKitChooser();
 
     /** @brief Builds a list of all available instrument names. */
     juce::StringArray instrumentListBuild();
@@ -222,6 +228,7 @@ private:
     int usedInstrumentNumber = noInstrument;     ///< Currently selected MIDI instrument number.
     int channel = defaultChannel;                  ///< Assigned MIDI channel.
     juce::String typeOfTrack;          ///< Type of track ("melody", "percussion", etc.).
+    juce::String drumKitName;          ///< The open style's drum kit (the caption of a percussion strip).
     juce::Uuid uniqueIdentifierTrack;  ///< Unique ID for identifying this track.
 
     //==============================================================================

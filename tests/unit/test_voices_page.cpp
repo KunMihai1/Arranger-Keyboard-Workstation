@@ -33,6 +33,15 @@ namespace VoicesPageTestValues
     const juce::String importListsStyles = "Import lists the other styles with mappings; a pick imports them and says so";
     const juce::String nothingToImport   = "Import with no other style mapped says so and opens nothing";
     const juce::String subPageCloses     = "closing the sub-page brings the Voices page back";
+    const juce::String sfzRowDrumKit     = "an SFZ row says Drum kit when it is the style's kit, and counts it with instruments";
+    const juce::String assignDrumKit     = "Assign's Drum kit button makes the SFZ the style's kit, says so, and is lit next time";
+    const juce::String importDrumKitOnly = "Import lists a style that has only a drum kit, and imports the kit";
+    const juce::String drumKitRowText    = "Drum kit";
+    const juce::String kitListChoices    = "the drum kit list reports the picked kit's id, and an empty id for No drum kit";
+    const juce::String noKitName         = "No drum kit";
+    const juce::String kitHeading        = "Drum kit for channel 10";
+    constexpr int kitRow = 1;
+    constexpr int twoChoices = 2;
     const juce::String sfzSuffix         = ".sfz";
     const juce::String styleName         = "Style under test";
     const juce::String otherStyleName    = "Other style";
@@ -357,6 +366,67 @@ public:
             rig.library.closeSubPage();
             expect (rig.library.getSubPage() == nullptr);
             expectEquals (rig.subPageChanges, openedThenClosed);
+        }
+
+        beginTest (sfzRowDrumKit);
+        {
+            SFZLibraryData data;
+            data.styleDrumKits[styleId] = entryId;
+            expectEquals (sfzAssignmentText (data, styleId, entryId), drumKitRowText);
+            expect (sfzAssignmentText (data, otherStyleId, entryId).isEmpty());
+            data.styleMappings[styleId][grandPiano] = entryId;
+            expectEquals (sfzAssignmentText (data, styleId, entryId), twoInstruments);
+        }
+
+        beginTest (assignDrumKit);
+        {
+            LibraryRig rig;
+            rig.library.selectRow (firstRow);
+            rig.library.assignToStyleTrack();
+            auto* page = dynamic_cast<SfzAssignPage*> (rig.library.getSubPage());
+            expect (page != nullptr);
+            if (page != nullptr)
+            {
+                expect (! page->isDrumKitLit());
+                page->chooseDrumKit();
+            }
+            expect (rig.manager.getDrumKitForStyle (styleId) == rig.sfzFile.getFile());
+            expectEquals (rig.libraryChanges, oneChange);
+            expectEquals (rig.messages.size(), oneMessage);
+            const auto said = rig.messages[firstRow];
+            expect (said.contains (rig.sfzFile.getFile().getFileName()) && said.contains (styleName), said);
+
+            rig.library.closeSubPage();
+            rig.library.assignToStyleTrack();   // the same SFZ again: now it is the kit
+            auto* again = dynamic_cast<SfzAssignPage*> (rig.library.getSubPage());
+            expect (again != nullptr && again->isDrumKitLit());
+        }
+
+        beginTest (importDrumKitOnly);
+        {
+            LibraryRig rig;
+            rig.manager.assignDrumKit (otherStyleId, rig.entry);
+            rig.library.importMappings();
+            auto* styles = dynamic_cast<SfzStylePicker*> (rig.library.getSubPage());
+            expect (styles != nullptr);
+            if (styles != nullptr)
+            {
+                expectEquals (styles->getNumRows(), oneStyle);
+                styles->chooseRow (firstRow);
+            }
+            expect (rig.manager.getDrumKitForStyle (styleId) == rig.sfzFile.getFile());
+        }
+
+        beginTest (kitListChoices);
+        {
+            SfzStylePicker kits ({ { juce::String(), noKitName }, { entryId, drumKitRowText } }, kitHeading, {}, entryId);
+            expectEquals (kits.getNumRows(), twoChoices);
+            juce::String reported = otherEntryId;
+            kits.onChosen = [&reported] (const juce::String& chosenId) { reported = chosenId; };
+            kits.chooseRow (firstRow);
+            expect (reported.isEmpty(), reported);
+            kits.chooseRow (kitRow);
+            expectEquals (reported, entryId);
         }
     }
 

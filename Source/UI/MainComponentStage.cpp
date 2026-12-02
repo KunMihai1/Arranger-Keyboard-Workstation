@@ -56,6 +56,9 @@ namespace
         const juce::String recorderTitle    = "Recorder";
         const juce::String settingsTitle    = "Settings";
         const juce::String chordsTitle      = "Chord helper";
+        const juce::String noDrumKit        = "No drum kit";
+        const juce::String isDrumKitIn      = " is the drum kit in ";
+        const juce::String noDrumKitIn      = "No drum kit in ";
     }
 
     constexpr int beatUnit = 4;   // styles carry no other time-signature denominator today (BeatBar's default)
@@ -143,6 +146,33 @@ void MainComponent::stagePagesInit()
         // (channels whose file did not change are skipped).
         if (MIDIDevice.isOpenAudioOUT())
             loadSfzForCurrentStyle();
+    };
+    // A drum strip's button: the open style's kit (channel 10) from the SFZ library, or none.
+    display->getDrumKitChoices = [this]
+    {
+        std::vector<std::pair<juce::String, juce::String>> kits { { juce::String(), StageWiringText::noDrumKit } };
+        for (const auto& entry : sfzManager.getEntries())
+            kits.push_back ({ entry.id, entry.getFile().getFileNameWithoutExtension() });
+        return kits;
+    };
+    display->getCurrentDrumKitId = [this] { return sfzManager.getDrumKitEntryId (display->getStyleID()); };
+    display->onDrumKitChosen = [this] (const juce::String& entryId)
+    {
+        const auto styleId = display->getStyleID();
+        if (entryId.isEmpty())
+            sfzManager.clearDrumKit (styleId);
+        else
+            sfzManager.assignDrumKit (styleId, entryId);
+        sfzManager.save (IOHelper::getFile (AppDataNames::sfzLibraryFile));
+        if (sfzLibraryUI != nullptr)
+            sfzLibraryUI->refresh();   // its rows say which entry is the kit
+
+        const auto kitName = sfzManager.getDrumKitForStyle (styleId).getFileNameWithoutExtension();
+        refreshDrumKitCaption();
+        if (audioHandler != nullptr && MIDIDevice.isOpenAudioOUT())
+            loadSfzForCurrentStyle();
+        showStageMessage (kitName.isNotEmpty() ? kitName + StageWiringText::isDrumKitIn + display->getStyleName()
+                                               : StageWiringText::noDrumKitIn + display->getStyleName());
     };
     syncStylesPage();
 

@@ -2,7 +2,7 @@
 type: meta
 title: "Owner Backlog"
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-02
 tags:
   - meta
   - backlog
@@ -159,6 +159,18 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
   remembered ("like a browser"). Remembered email + Log out done (#82); staying signed in waits on the backend.
 - Owner decisions 2026-11-23: Home/Login use the instrument look (no forest picture); five finishes
   (not Pearl accordion); Sections editor v2 and the new Dust approved.
+
+## 1c. New features (owner, 2026-12-02)
+- 🟡 **Drum kit for channel 10, per style** (`feat/drum-kit-sfz`): with the internal SFZ engine the drums were always
+  silent; now each style picks an SFZ kit (Voices › SFZ library › Assign… › Drum kit, or the drum strip's button).
+  Built and tested (unit 6508 / arranger 770 / integration 130, all green), **waiting for the owner's OK to commit**.
+  Manual test plan `docs/superpowers/test-plans/2026-12-02-drum-kit-sfz.md`.
+- ⬜ **Voice track: the original singer with the MIDI** (owner, 2026-12-02). The app plays MIDI only (no audio-file
+  playback anywhere in `Source/`), so a song's vocal line can only sound as notes on an instrument ("like a mosquito,
+  no expression"). The owner's yt2midi tool already gives each song's separated voice (`vocals.wav`, lead + backing,
+  same timeline as `song.mid`). Wanted: play that audio in sync with the MIDI playback (start / stop / position,
+  follow tempo changes), with its own volume and mute so the owner can sing instead. Like a Korg Pa's audio player,
+  but locked to the MIDI. Needs a spec and the owner's sign-off first.
 
 ## 2. Open engineering threads (from the wiki)
 - ✅ **Use-after-free: stop callbacks outlive their player** — fixed 2026-11-24 (owner signed off; liveness token +

@@ -96,6 +96,8 @@ Track::Track()
         {
             if (channel != drumChannel)
                 openInstrumentChooser();
+            else if (openDrumKitChooser())
+                return;
             else if (onInfo)
                 onInfo(Text::percussionNoInstrument.replace(Text::lineBreak, Text::space));   // one line for the screen
             else
@@ -146,10 +148,16 @@ juce::String Track::instrumentCaption() const
     if (nameLabel.getText() == StyleTrackJsonKeys::emptySlot)
         return juce::String::fromUTF8(Text::emptyUtf8);
     if (typeOfTrack == TrackTypeConversion::toString(TrackType::Percussion))
-        return Text::drums;
+        return drumKitName.isNotEmpty() ? drumKitName : Text::drums;
     if (usedInstrumentNumber >= firstProgram && usedInstrumentNumber <= lastProgram)
         return instrumentlist[usedInstrumentNumber];
     return Text::asRecorded;
+}
+
+void Track::setDrumKitName(const juce::String& kitName)
+{
+    drumKitName = kitName;
+    refreshInstrumentCaption();
 }
 
 void Track::chooseInstrument(int instrumentIndex)
@@ -293,6 +301,12 @@ void Track::openInstrumentChooser()
         if (safeThis != nullptr)
             safeThis->chooseInstrument(program);   // keeps the track name (owner, 2026-11-23)
     });
+}
+
+bool Track::openDrumKitChooser()
+{
+    auto* display = findParentComponentOfClass<Display>();
+    return display != nullptr && display->showDrumKitPicker(slotNumber);   // the kit belongs to the style, not the strip
 }
 
 juce::StringArray Track::instrumentListBuild()

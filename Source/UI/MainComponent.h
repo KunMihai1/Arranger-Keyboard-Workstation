@@ -253,6 +253,8 @@ private:
     void disconnectCurrentOutput();
     void ensureAudioHandlerReady();
     void loadSfzForCurrentStyle(const juce::String& styleId = {});
+    /** The style's drum kit name on its drum strips; runs whether or not the SFZ engine is open. */
+    void refreshDrumKitCaption(const juce::String& styleId = {});
     void applyCurrentStyleToOutput();
 
     /** @brief Names the SFZ slot feeding a MIDI channel, in the same terms the assign dialog uses.

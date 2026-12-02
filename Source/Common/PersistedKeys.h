@@ -172,4 +172,5 @@ namespace SfzLibraryJsonKeys
     inline const juce::String sfzPath       = "sfzPath";
     inline const juce::String library       = "library";
     inline const juce::String styleMappings = "styleMappings";
+    inline const juce::String styleDrumKits = "styleDrumKits";   ///< style id -> entry id (channel 10's kit)
 }

@@ -36,6 +36,15 @@ namespace SfzLibraryTestValues
 
     constexpr size_t oneLibraryEntry     = 1;
     constexpr int    generalMidiInstrumentCount = 128;
+
+    constexpr int drumChannel            = 10;    // General MIDI percussion
+    constexpr int melodicChannel         = 1;
+    constexpr int noInstrument           = -1;    // what a percussion strip asks for
+    // A library file saved before drum kits existed: one entry, one mapping, no drum-kit key.
+    const juce::String legacyJsonStart   = "{ \"library\": [ { \"id\": \"legacy-entry\", \"name\": \"Piano\", \"sfzPath\": \"";
+    const juce::String legacyJsonEnd     = "\" } ], \"styleMappings\": { \"Pop\": { \"0\": \"legacy-entry\" } } }";
+    const juce::String pathSeparator        = "\\";     // a Windows path inside a JSON string ...
+    const juce::String jsonEscapedSeparator = "\\\\";   // ... needs its backslashes escaped
 }
 
 namespace SfzLibraryTestText
@@ -49,6 +58,20 @@ namespace SfzLibraryTestText
     const juce::String gmNamesTitle   = "getGMInstrumentName: names 0 and 127, falls back outside the range";
     const juce::String badFileTitle   = "load: a missing or corrupt file gives an empty library, not stale data or a crash";
     const juce::String importNoOpTitle = "importMappingsFromStyle: a missing source or the same style changes nothing";
+    const juce::String drumKitTitle    = "assignDrumKit: a style's kit plays on channel 10, invalid input is rejected, clear removes it";
+    const juce::String drumRemoveTitle = "removeEntry: a drum kit using the entry is dropped";
+    const juce::String drumImportTitle = "importMappingsFromStyle: copies the source's drum kit, even when it has no other mapping";
+    const juce::String drumSaveTitle   = "save then load keeps drum kits; a file from before drum kits loads with none";
+
+    const juce::String drumKitLost           = "the style's drum kit did not resolve to its SFZ file";
+    const juce::String drumKitNotOnChannel   = "channel 10 should play the style's drum kit";
+    const juce::String melodicLookupBroken   = "a melodic channel should still play its instrument mapping";
+    const juce::String invalidDrumKitKept    = "an invalid drum kit was stored";
+    const juce::String drumKitNotCleared     = "clearing the drum kit left it in place";
+    const juce::String removedDrumKitKept    = "a drum kit still points at a removed entry";
+    const juce::String drumKitNotImported    = "the source style's drum kit was not imported";
+    const juce::String drumKitRoundTripLost  = "a drum kit changed between save and load";
+    const juce::String legacyFileBroken      = "a library file without drum kits did not load as before";
 
     const juce::String missingFileAccepted   = "a missing file must not be added";
     const juce::String existingFileRejected  = "an existing SFZ file should get an id";
@@ -84,6 +107,10 @@ public:
         generalMidiNamesCoverTheRange();
         loadingAMissingOrCorruptFileEmptiesTheLibrary();
         importingFromNowhereOrItselfChangesNothing();
+        drumKitPlaysOnTheDrumChannel();
+        removingAnEntryDropsItsDrumKit();
+        importingCopiesTheDrumKit();
+        drumKitsSurviveSaveAndOldFilesStillLoad();
     }
 
 private:
@@ -281,6 +308,103 @@ private:
 
         expect (library.getData().styleMappings == before, noOpImportChanged);
         expect (library.getData().styleMappings.find (missingStyle) == library.getData().styleMappings.end(), noOpImportChanged);
+    }
+
+    void drumKitPlaysOnTheDrumChannel()
+    {
+        using namespace SfzLibraryTestValues;
+        using namespace SfzLibraryTestText;
+        beginTest (drumKitTitle);
+
+        SFZLibraryManager library;
+        TemporarySfz piano, darbuka;
+        const auto pianoId   = library.addFile (piano.get());
+        const auto darbukaId = library.addFile (darbuka.get());
+        library.assignToStyleInstrument (popStyle, pianoInstrument, pianoId);
+        library.assignDrumKit (popStyle, darbukaId);
+
+        expect (library.getDrumKitForStyle (popStyle) == darbuka.get(), drumKitLost);
+        expect (library.getDrumKitEntryId (popStyle) == darbukaId, drumKitLost);
+        expect (library.getSfzForStrip (popStyle, drumChannel, noInstrument) == darbuka.get(), drumKitNotOnChannel);
+        expect (library.getSfzForStrip (popStyle, drumChannel, pianoInstrument) == darbuka.get(), drumKitNotOnChannel);
+        expect (library.getSfzForStrip (popStyle, melodicChannel, pianoInstrument) == piano.get(), melodicLookupBroken);
+        expect (library.getSfzForStrip (jazzStyle, drumChannel, noInstrument) == juce::File(), invalidDrumKitKept);
+
+        library.assignDrumKit (emptyStyle, darbukaId);
+        library.assignDrumKit (jazzStyle, unknownEntryId);
+        expect (library.getDrumKitForStyle (emptyStyle) == juce::File(), invalidDrumKitKept);
+        expect (library.getDrumKitForStyle (jazzStyle) == juce::File(), invalidDrumKitKept);
+
+        library.clearDrumKit (popStyle);
+        expect (library.getDrumKitForStyle (popStyle) == juce::File(), drumKitNotCleared);
+        expect (library.getSfzForStrip (popStyle, melodicChannel, pianoInstrument) == piano.get(), melodicLookupBroken);
+    }
+
+    void removingAnEntryDropsItsDrumKit()
+    {
+        using namespace SfzLibraryTestValues;
+        using namespace SfzLibraryTestText;
+        beginTest (drumRemoveTitle);
+
+        SFZLibraryManager library;
+        TemporarySfz darbuka, rock;
+        const auto darbukaId = library.addFile (darbuka.get());
+        const auto rockId    = library.addFile (rock.get());
+        library.assignDrumKit (popStyle, darbukaId);
+        library.assignDrumKit (jazzStyle, rockId);
+
+        library.removeEntry (darbukaId);
+
+        expect (library.getDrumKitForStyle (popStyle) == juce::File(), removedDrumKitKept);
+        expect (library.getData().styleDrumKits.find (popStyle) == library.getData().styleDrumKits.end(), removedDrumKitKept);
+        expect (library.getDrumKitForStyle (jazzStyle) == rock.get(), otherAssignmentLost);
+    }
+
+    void importingCopiesTheDrumKit()
+    {
+        using namespace SfzLibraryTestValues;
+        using namespace SfzLibraryTestText;
+        beginTest (drumImportTitle);
+
+        SFZLibraryManager library;
+        TemporarySfz piano, darbuka;
+        const auto pianoId   = library.addFile (piano.get());
+        const auto darbukaId = library.addFile (darbuka.get());
+        library.assignDrumKit (jazzStyle, darbukaId);              // the source has only a drum kit
+        library.assignToStyleInstrument (popStyle, pianoInstrument, pianoId);
+
+        library.importMappingsFromStyle (jazzStyle, popStyle);
+
+        expect (library.getDrumKitForStyle (popStyle) == darbuka.get(), drumKitNotImported);
+        expect (library.getSfzForStyleInstrument (popStyle, pianoInstrument) == piano.get(), targetOnlyLost);
+    }
+
+    void drumKitsSurviveSaveAndOldFilesStillLoad()
+    {
+        using namespace SfzLibraryTestValues;
+        using namespace SfzLibraryTestText;
+        beginTest (drumSaveTitle);
+
+        TemporarySfz piano, darbuka;
+        juce::TemporaryFile libraryFile { jsonExtension };
+
+        SFZLibraryManager saved;
+        saved.assignToStyleInstrument (popStyle, pianoInstrument, saved.addFile (piano.get()));
+        saved.assignDrumKit (popStyle, saved.addFile (darbuka.get()));
+        saved.save (libraryFile.getFile());
+
+        SFZLibraryManager loaded;
+        loaded.assignDrumKit (jazzStyle, loaded.addFile (piano.get()));   // stale data a load must replace
+        loaded.load (libraryFile.getFile());
+        expect (loaded.getDrumKitForStyle (popStyle) == darbuka.get(), drumKitRoundTripLost);
+        expect (loaded.getData().styleDrumKits.size() == saved.getData().styleDrumKits.size(), drumKitRoundTripLost);
+
+        juce::TemporaryFile legacyFile { jsonExtension };
+        const auto escapedPath = piano.get().getFullPathName().replace (pathSeparator, jsonEscapedSeparator);
+        legacyFile.getFile().replaceWithText (legacyJsonStart + escapedPath + legacyJsonEnd);
+        loaded.load (legacyFile.getFile());
+        expect (loaded.getData().styleDrumKits.empty(), legacyFileBroken);
+        expect (loaded.getSfzForStyleInstrument (popStyle, pianoInstrument) == piano.get(), legacyFileBroken);
     }
 };
 
