@@ -11,9 +11,9 @@ status: evergreen
 # Recent Context
 
 ## Last Updated
-2026-12-02. **Drum kit for channel 10** on `feat/drum-kit-sfz` (uncommitted, awaits owner's OK): drums were silent
-with SFZ; now a per-style kit (SFZ library Assign… or the drum strip's button). Next in-place build: `/t:Rebuild`
-(a scratch build rewrote the shared PCH). Owner's SFZs: `OneDrive/Desktop/SFZ/SFZ FILES`. Static `juce::String`
+2026-12-02. Drum kit: PR #101. Track playback fix (`fix/track-playback-expression`, stacked, uncommitted): bends /
+CC11 / CC64 now play, the fader reaches the SFZ engine, moved SFZ files show "(file missing)". Owner's SFZs:
+`OneDrive/Desktop/SFZ/SFZ FILES`. Static `juce::String`
 from UTF-8 bytes asserts at launch (#99): keep `const char*` + `fromUTF8`. Screen shared: screenshot first.
 `docs/superpowers/` is **local only**. Detail in [[log]].
 
@@ -32,7 +32,7 @@ Before finishing: Sonnet reviewer, then verify each of its claims yourself.
 - **`NoteLayer` draws on the GL render thread without the message lock**; motion in pure
   `NoteField`. Hiding it detaches the GL context. [[GL Overlay Rendering]].
 - Tests live in `ci/Tests.jucer`; exit code = failures, also check the `TOTAL` line.
-  Current: **unit 6508, arranger 770, integration 130 (+7 skipped), display 14**. Screen: 125 %.
+  Current: **unit 6536, arranger 770, integration 130 (+7 skipped), display 14**. Screen: 125 %.
 - Visual checks: screenshot/click the app's window by process id ; boards: `specs/assets/…/render/render.sh`.
 
 ## Build / Test
@@ -48,7 +48,8 @@ Before finishing: Sonnet reviewer, then verify each of its claims yourself.
 Full task list with states: [[Owner Backlog]].
 - 🟡 **UI redesign** (spec `docs/superpowers/specs/2026-11-23-ui-redesign-design.md` + part 2): every page done; owner:
   same look on every resolution, agent checks the running app **1:1** against the boards before finishing.
-- 🟡 **Drum kit SFZ** (manual plan `docs/superpowers/test-plans/2026-12-02-drum-kit-sfz.md`); owner to try + approve commit.
+- 🟡 **Drum kit SFZ** PR #101 (manual plan `docs/superpowers/test-plans/2026-12-02-drum-kit-sfz.md`).
+- 🟡 Track playback fix: reviewed, awaits owner's OK to commit. ⬜ Voice track: [[Owner Backlog]] §1c.
 - ✅ Assignable triggers (owner to try on a hardware keyboard); SFZ Assign / Import sub-pages; arranger channels.
 - ⬜ Device changes while playing (needs a second device).
 - Ponytail skills installed user-wide (owner: "use ponytail for anything"); repo rules win where they differ.

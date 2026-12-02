@@ -61,6 +61,13 @@ The audio device drives `AudioHandler`'s callback. It pulls MIDI (live keyboard,
 > notes it maps: `Djembuka_Lap.sfz` uses its own layout (36 doum, 41 tek, 43 ka, 38 side, 39 roll), not GM.
 > `SFZLibraryIOHelper` moved to `Source/Common/IOHelperSfzLibrary.cpp` (IOHelper.cpp was at 796 lines).
 
+> [!key-insight] A moved SFZ file looks assigned but loads nothing (2026-12-02, `fix/track-playback-expression`)
+> An entry keeps its absolute `sfzPath`; when the owner's library folder moved, the entry still showed as assigned
+> while `loadSfz` found no file and cleared the channel, and the notice said "No SFZ loaded for …", which read as
+> "nothing assigned". Now `SFZLibraryEntry::isFileMissing()` marks the row "(file missing)" (`sfzRowName`), and
+> `describeSfzSlot` appends " - file not found: <file>" (`SFZLibraryManager::getMissingSfzForStrip`). Fix for the user:
+> remove the entry and add the file again from its new folder.
+
 > [!key-insight] `onNoSfzForChannels` ships a bitmask, not a list
 > Detection happens on the **audio thread** (`audioDeviceIOCallbackWithContext`), where allocating is not allowed. So unmapped channels accumulate lock-free in a `std::atomic<int>` via `fetch_or(1 << ch)` (0-based bits), and the message thread claims the batch with `exchange(0)`. `MainComponent` unpacks the mask back into channel numbers.
 

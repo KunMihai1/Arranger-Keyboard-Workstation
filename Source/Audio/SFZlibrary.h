@@ -19,6 +19,9 @@ struct SFZLibraryEntry
     juce::String sfzPath;
 
     juce::File getFile() const { return juce::File(sfzPath); }
+    /** True when the entry's file was moved or deleted since it was added: it still shows and stays assigned, but
+        nothing can load. */
+    bool isFileMissing() const;
 };
 
 using SFZInstrumentMap = std::unordered_map<int, juce::String>;
@@ -64,6 +67,8 @@ public:
 
     /** What a strip on this channel plays in the style: the drum kit on channel 10, the instrument's mapping elsewhere. */
     juce::File getSfzForStrip(const juce::String& styleId, int midiChannel, int instrumentNumber) const;
+    /** The file a strip is assigned when that file no longer exists; an empty File when it exists or none is assigned. */
+    juce::File getMissingSfzForStrip(const juce::String& styleId, int midiChannel, int instrumentNumber) const;
 
 private:
     SFZLibraryData data;

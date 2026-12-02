@@ -34,6 +34,9 @@ namespace VoicesPageTestValues
     const juce::String nothingToImport   = "Import with no other style mapped says so and opens nothing";
     const juce::String subPageCloses     = "closing the sub-page brings the Voices page back";
     const juce::String sfzRowDrumKit     = "an SFZ row says Drum kit when it is the style's kit, and counts it with instruments";
+    const juce::String sfzRowMissing     = "an SFZ row whose file was moved or deleted says (file missing) after the name";
+    const juce::String missingMark       = " (file missing)";
+    const juce::String goneFileName      = "moved-away.sfz";
     const juce::String assignDrumKit     = "Assign's Drum kit button makes the SFZ the style's kit, says so, and is lit next time";
     const juce::String importDrumKitOnly = "Import lists a style that has only a drum kit, and imports the kit";
     const juce::String drumKitRowText    = "Drum kit";
@@ -366,6 +369,18 @@ public:
             rig.library.closeSubPage();
             expect (rig.library.getSubPage() == nullptr);
             expectEquals (rig.subPageChanges, openedThenClosed);
+        }
+
+        beginTest (sfzRowMissing);
+        {
+            juce::TemporaryFile present { sfzSuffix };
+            present.getFile().replaceWithText (sfzSuffix);
+            SFZLibraryEntry here { entryId, sfzSuffix, present.getFile().getFullPathName() };
+            expectEquals (sfzRowName (here), present.getFile().getFileName());
+
+            const auto gone = present.getFile().getSiblingFile (goneFileName);
+            SFZLibraryEntry moved { entryId, sfzSuffix, gone.getFullPathName() };
+            expectEquals (sfzRowName (moved), goneFileName + missingMark);
         }
 
         beginTest (sfzRowDrumKit);

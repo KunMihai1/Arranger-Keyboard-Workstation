@@ -19,6 +19,7 @@ namespace
         const juce::String rightHandRole     = "right hand";
         const juce::String styleTrackRole    = "style track";
         const juce::String channelPrefix     = "channel ";
+        const juce::String fileNotFound      = " - file not found: ";
         const juce::String errorTitle        = "ERROR";
         const juce::String noInputDevices    = "There are no available input devices!";
         const juce::String noOutputDevices   = "There are no available output devices!";
@@ -130,9 +131,15 @@ void MainComponent::refreshDrumKitCaption(const juce::String& overrideStyleId)
 
 juce::String MainComponent::describeSfzSlot(int midiChannel)
 {
-    auto named = [](int instrument, const juce::String& role)
+    // An assigned SFZ whose file was moved or deleted is named, so the notice doesn't read as "nothing assigned".
+    const juce::String styleId = display != nullptr ? display->getStyleID() : juce::String();
+    auto named = [this, &styleId, midiChannel](int instrument, const juce::String& role)
     {
-        return getGMInstrumentName(instrument) + Text::roleStart + role + Text::roleEnd;
+        auto text = getGMInstrumentName(instrument) + Text::roleStart + role + Text::roleEnd;
+        const auto missing = sfzManager.getMissingSfzForStrip(styleId, midiChannel, instrument);
+        if (missing != juce::File())
+            text += Text::fileNotFound + missing.getFileName();
+        return text;
     };
 
     if (midiChannel == HandChannels::leftHand)
