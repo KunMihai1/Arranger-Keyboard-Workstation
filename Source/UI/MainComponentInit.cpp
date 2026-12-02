@@ -301,6 +301,7 @@ void MainComponent::displayInit()
         if (MIDIDevice.isOpenOUT() || MIDIDevice.isOpenAudioOUT())
             sendEffectsBeforePlaying();
 
+        refreshDrumKitCaption(styleID);   // the strips name the kit even while the SFZ engine is closed
         if (MIDIDevice.isOpenAudioOUT())
         {
             setLoadingOverlayVisible(true, Text::preparingStyle);

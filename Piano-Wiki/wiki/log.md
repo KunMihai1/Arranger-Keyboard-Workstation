@@ -2,7 +2,7 @@
 type: meta
 title: "Operations Log"
 created: 2026-06-06
-updated: 2026-12-01
+updated: 2026-12-02
 tags:
   - meta
   - log
@@ -12,6 +12,26 @@ status: evergreen
 # Operations Log
 
 Append-only. Newest entries at the TOP. Never edit past entries.
+
+## 2026-12-02 — Backlog: voice track added (owner)
+- Owner Backlog › new section 1c: **Voice track** (⬜): play a song's separated singer (`vocals.wav` from the owner's
+  yt2midi tool) in sync with the MIDI, own volume / mute. Checked first: no audio-file playback exists in `Source/`.
+  Also listed there: the drum-kit branch (🟡, waiting for the owner's OK to commit).
+
+## 2026-12-02 — Drum kit SFZ for channel 10 (`feat/drum-kit-sfz`, not committed yet)
+- Owner: wants a darbuka kit (`SFZ FILES/Djembuka/Djembuka_Lap.sfz`) and to switch the percussion sound. Found: with the
+  SFZ engine channel 10 was **always silent** (strip instrument −1 → no mapping → `loadSfz` clears the channel).
+- Spec `2026-12-02-drum-kit-sfz-design.md`, owner chose **both** entry points: SFZ library Assign… › "Drum kit
+  (channel 10)" and the drum strip's button (kit list, "No drum kit"). Per-style `styleDrumKits` in SFZLibrary.json;
+  `getSfzForStrip`; strip caption = kit name. `SFZLibraryIOHelper` split into `IOHelperSfzLibrary.cpp` (800-line cap).
+- Tests first: reverting `getSfzForStrip` to the old lookup fails 2 checks ("channel 10 should play the style's drum
+  kit"). unit 6508 / 0 (+38), arranger 770 / 0, integration 130 / 0 (+7 skipped); app builds; named values clean.
+- Review (Sonnet): verified and fixed — the strip caption went stale with audio out closed (every caller of
+  `loadSfzForCurrentStyle` is gated) → `refreshDrumKitCaption` runs on style open / library change regardless.
+  Kept: "No drum kit" row unmarked (spec marks the current kit only); `Display` path is a manual plan (its constructor
+  reads app data); the five `drumChannel = 10` constants (pre-existing, not this change's scope).
+- The scratch (redirected `IntDir`) app build rewrote the shared `Builds/.../JucePrecompiledHeader.pch`: next in-place
+  build must be `/t:Rebuild`. Manual plan: `docs/superpowers/test-plans/2026-12-02-drum-kit-sfz.md`.
 
 ## 2026-12-01 — SFZ library Assign / Import as Voices sub-pages (`feat/sfz-assign-subpage`)
 - Owner (screenshot): Assign to style track… still opened the old blue call-out list of 128 names. Owner picked a

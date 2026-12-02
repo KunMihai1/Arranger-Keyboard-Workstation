@@ -10,7 +10,7 @@ depends_on:
 used_by:
   - "[[Keyboard & Main UI]]"
 created: 2026-06-06
-updated: 2026-11-28
+updated: 2026-12-02
 tags:
   - module
   - audio
@@ -49,6 +49,17 @@ The audio device drives `AudioHandler`'s callback. It pulls MIDI (live keyboard,
 > Nothing in `SFZLibraryManager` stores a channel: the map is `styleId → {instrumentNumber → entryId}`. Channels appear one layer down, where `MainComponent::loadSfzForCurrentStyle` resolves a file and routes it — **ch 1 = left hand, ch 16 = right hand, other channels = style tracks** (from `display->getTrackChannelInstruments()`). By the time `AudioHandler` has the file, the style/instrument identity is gone. Keep this in mind for anything user-facing: the user assigns by style + instrument and never sees a channel number.
 >
 > **Playback must use the same channel.** Each strip's SFZ loads on the strip's channel (1 + slot, drums 10; an empty strip clears its channel, the last strip on a channel wins), so classic play, the track player and the arranger (`CurrentStyleComponent::applyLiveTrackSettings`) all send a track on its strip's channel. Before 2026-12-01 they numbered filled tracks themselves, so a track after an empty strip played on a channel with no SFZ (silent) — the owner's "arranger sounds different with SFZ". External MIDI hid it (Start sends the program on whatever channel plays).
+
+> [!key-insight] Channel 10 plays the style's drum kit (2026-12-02, `feat/drum-kit-sfz`)
+> A percussion strip's instrument is −1 and the style map is keyed by GM program 0–127, so before this channel 10 got
+> no file and `loadSfz` **cleared it**: with the SFZ engine drums were always silent (an external MIDI device hid it).
+> `SFZLibraryData::styleDrumKits` (style id → entry id, JSON key `styleDrumKits`, absent in old files = none) and
+> `SFZLibraryManager::getSfzForStrip(style, channel, instrument)` give channel 10 the kit; `loadSfzForCurrentStyle`
+> uses it. Set from **Voices › SFZ library › Assign… › Drum kit (channel 10)** (`SfzAssignPage`, an `InstrumentPicker`
+> subclass) or the **drum strip's button** (`Display::showDrumKitPicker`, an `SfzStylePicker` list with "No drum kit").
+> The strip caption shows the kit (`MainComponent::refreshDrumKitCaption`, also with audio out closed). A kit plays the
+> notes it maps: `Djembuka_Lap.sfz` uses its own layout (36 doum, 41 tek, 43 ka, 38 side, 39 roll), not GM.
+> `SFZLibraryIOHelper` moved to `Source/Common/IOHelperSfzLibrary.cpp` (IOHelper.cpp was at 796 lines).
 
 > [!key-insight] `onNoSfzForChannels` ships a bitmask, not a list
 > Detection happens on the **audio thread** (`audioDeviceIOCallbackWithContext`), where allocating is not allowed. So unmapped channels accumulate lock-free in a `std::atomic<int>` via `fetch_or(1 << ch)` (0-based bits), and the message thread claims the batch with `exchange(0)`. `MainComponent` unpacks the mask back into channel numbers.

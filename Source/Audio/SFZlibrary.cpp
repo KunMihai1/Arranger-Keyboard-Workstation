@@ -84,11 +84,24 @@ void SFZLibraryManager::removeEntry(const juce::String& entryId)
         else
             ++styleIt;
     }
+
+    for (auto kitIt = data.styleDrumKits.begin(); kitIt != data.styleDrumKits.end();)
+    {
+        if (kitIt->second == entryId)
+            kitIt = data.styleDrumKits.erase(kitIt);
+        else
+            ++kitIt;
+    }
 }
 
 void SFZLibraryManager::importMappingsFromStyle(const juce::String& sourceStyleId, const juce::String& targetStyleId)
 {
     if (sourceStyleId == targetStyleId) return;
+
+    // The drum kit comes along: a style can have one without any instrument mapping.
+    const auto sourceKit = data.styleDrumKits.find(sourceStyleId);
+    if (sourceKit != data.styleDrumKits.end())
+        data.styleDrumKits[targetStyleId] = sourceKit->second;
 
     const auto sourceIt = data.styleMappings.find(sourceStyleId);
     if (sourceIt == data.styleMappings.end()) return;
@@ -96,6 +109,37 @@ void SFZLibraryManager::importMappingsFromStyle(const juce::String& sourceStyleI
     auto& targetMap = data.styleMappings[targetStyleId];
     for (const auto& pair : sourceIt->second)
         targetMap[pair.first] = pair.second;
+}
+
+void SFZLibraryManager::assignDrumKit(const juce::String& styleId, const juce::String& entryId)
+{
+    if (styleId.isEmpty() || getEntryById(entryId) == nullptr)
+        return;
+    data.styleDrumKits[styleId] = entryId;
+}
+
+void SFZLibraryManager::clearDrumKit(const juce::String& styleId)
+{
+    data.styleDrumKits.erase(styleId);
+}
+
+juce::String SFZLibraryManager::getDrumKitEntryId(const juce::String& styleId) const
+{
+    const auto kitIt = data.styleDrumKits.find(styleId);
+    return kitIt != data.styleDrumKits.end() ? kitIt->second : juce::String();
+}
+
+juce::File SFZLibraryManager::getDrumKitForStyle(const juce::String& styleId) const
+{
+    if (const auto* entry = getEntryById(getDrumKitEntryId(styleId)))
+        return entry->getFile();
+    return {};
+}
+
+juce::File SFZLibraryManager::getSfzForStrip(const juce::String& styleId, int midiChannel, int instrumentNumber) const
+{
+    return midiChannel == GeneralMidiDrums::channel ? getDrumKitForStyle(styleId)
+                                                    : getSfzForStyleInstrument(styleId, instrumentNumber);
 }
 
 void SFZLibraryManager::assignToStyleInstrument(const juce::String& styleId, int instrumentNumber, const juce::String& entryId)

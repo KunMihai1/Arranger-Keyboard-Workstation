@@ -23,11 +23,18 @@ struct SFZLibraryEntry
 
 using SFZInstrumentMap = std::unordered_map<int, juce::String>;
 using SFZStyleMappings = std::unordered_map<juce::String, SFZInstrumentMap>;
+using SFZStyleDrumKits = std::unordered_map<juce::String, juce::String>;   ///< style id -> library entry id
+
+namespace GeneralMidiDrums
+{
+    inline constexpr int channel = 10;   ///< every percussion strip plays here, so they share one kit
+}
 
 struct SFZLibraryData
 {
     std::vector<SFZLibraryEntry> library;
     SFZStyleMappings styleMappings;
+    SFZStyleDrumKits styleDrumKits;
 };
 
 class SFZLibraryManager
@@ -48,6 +55,15 @@ public:
 
     const SFZLibraryEntry* getEntryById(const juce::String& entryId) const;
     juce::File getSfzForStyleInstrument(const juce::String& styleId, int instrumentNumber) const;
+
+    /** The style's drum kit: the SFZ channel 10 plays. An empty style or an unknown entry is ignored. */
+    void assignDrumKit(const juce::String& styleId, const juce::String& entryId);
+    void clearDrumKit(const juce::String& styleId);
+    juce::String getDrumKitEntryId(const juce::String& styleId) const;   ///< empty when the style has none
+    juce::File getDrumKitForStyle(const juce::String& styleId) const;
+
+    /** What a strip on this channel plays in the style: the drum kit on channel 10, the instrument's mapping elsewhere. */
+    juce::File getSfzForStrip(const juce::String& styleId, int midiChannel, int instrumentNumber) const;
 
 private:
     SFZLibraryData data;

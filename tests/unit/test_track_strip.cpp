@@ -16,6 +16,8 @@ namespace TrackStripTestValues
     const juce::String instrumentKeepsName = "picking an instrument keeps the track name; the button shows the instrument";
     const juce::String captions            = "the instrument button reads Drums / As recorded / - for drums, no instrument, an empty slot";
     const juce::String percussionInfo      = "on a drum track the instrument button reports its message (one line) instead of a pop-up";
+    const juce::String drumKitCaption      = "a drum strip's button reads the style's drum kit when there is one, Drums again without";
+    const juce::String darbukaKit          = "Djembuka_Lap";
     const juce::String stripLayout         = "the strip's parts sit where the board puts them";
     const juce::String longNamesClip       = "a long name is cut with an ellipsis inside its strip, never squashed";
     const juce::String wholeValue          = "the volume reads as a whole number (board: 100, not 100.0)";
@@ -104,6 +106,23 @@ public:
 
             Track empty;
             expectEquals (empty.instrumentCaption(), juce::String::fromUTF8 (emptyUtf8));
+        }
+
+        beginTest (drumKitCaption);
+        {
+            Track drums;
+            drums.setNameLabel (drumsCaption);
+            drums.setTypeOfTrack (TrackTypeNames::percussion);
+            drums.setDrumKitName (darbukaKit);
+            expectEquals (drums.instrumentCaption(), darbukaKit);
+            drums.setDrumKitName ({});
+            expectEquals (drums.instrumentCaption(), drumsCaption);
+
+            Track melodic;   // a kit never replaces a melodic strip's instrument
+            melodic.setNameLabel (bassName);
+            melodic.setTypeOfTrack (TrackTypeNames::melodic);
+            melodic.setDrumKitName (darbukaKit);
+            expectEquals (melodic.instrumentCaption(), recordedCaption);
         }
 
         beginTest (percussionInfo);

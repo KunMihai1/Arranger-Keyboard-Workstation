@@ -115,8 +115,17 @@ void MainComponent::loadSfzForCurrentStyle(const juce::String& overrideStyleId)
     int rightProg = propertiesFile ? propertiesFile->getIntValue(styleId + SettingsFileKeys::rightInstrumentSuffix, defaultProgram) : defaultProgram;
     audioHandler->loadSfz(sfzManager.getSfzForStyleInstrument(styleId, leftProg),  HandChannels::leftHand);
     audioHandler->loadSfz(sfzManager.getSfzForStyleInstrument(styleId, rightProg), HandChannels::rightHand);
-    for (const auto& track : display->getTrackChannelInstruments())
-        audioHandler->loadSfz(sfzManager.getSfzForStyleInstrument(styleId, track.instrument), track.channel);
+    for (const auto& track : display->getTrackChannelInstruments())   // drum strips: the style's kit on channel 10
+        audioHandler->loadSfz(sfzManager.getSfzForStrip(styleId, track.channel, track.instrument), track.channel);
+    refreshDrumKitCaption(styleId);
+}
+
+void MainComponent::refreshDrumKitCaption(const juce::String& overrideStyleId)
+{
+    if (display == nullptr)
+        return;
+    const juce::String styleId = overrideStyleId.isNotEmpty() ? overrideStyleId : display->getStyleID();
+    display->setDrumKitName(sfzManager.getDrumKitForStyle(styleId).getFileNameWithoutExtension());
 }
 
 juce::String MainComponent::describeSfzSlot(int midiChannel)

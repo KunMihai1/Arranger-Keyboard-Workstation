@@ -39,6 +39,8 @@ void Display::setScale (float newScale)
         notesContainer->setScale (scale);
     if (instrumentPicker)
         instrumentPicker->setScale (scale);
+    if (drumKitPicker)
+        drumKitPicker->setScale (scale);
     if (currentStyleComponent)
         currentStyleComponent->getSectionsView().setScale (scale);
     layoutViews();
@@ -100,6 +102,7 @@ void Display::destroySubView()
     }
     notesContainer.reset();
     instrumentPicker.reset();
+    drumKitPicker.reset();
     if (currentStyleComponent != nullptr && getIndexOfChildComponent (&currentStyleComponent->getSectionsView()) >= int {})
     {
         removeChildComponent (&currentStyleComponent->getSectionsView());
@@ -127,6 +130,8 @@ void Display::layoutViews()
         notesContainer->setBounds (area);
     if (instrumentPicker)
         instrumentPicker->setBounds (area);
+    if (drumKitPicker)
+        drumKitPicker->setBounds (area);
     if (currentStyleComponent != nullptr && views.current() == StyleView::sections)
         currentStyleComponent->getSectionsView().setBounds (area);
     repaint();
@@ -151,7 +156,8 @@ juce::String Display::getViewTitle() const
             return StylePageText::tracksTitle + juce::String::fromUTF8 (StylePageText::slotSeparatorUtf8)
                  + juce::String (currentStyleComponent ? currentStyleComponent->getRequestingSlot() : int {});
         case StyleView::instruments:
-            return StylePageText::instrumentsTitle + juce::String::fromUTF8 (StylePageText::slotSeparatorUtf8) + juce::String (instrumentSlot);
+            return (drumKitPicker ? StylePageText::drumKitTitle : StylePageText::instrumentsTitle)
+                 + juce::String::fromUTF8 (StylePageText::slotSeparatorUtf8) + juce::String (instrumentSlot);
         case StyleView::notes:    return notesTitle;
         case StyleView::sections: return StylePageText::sectionsTitle;
         case StyleView::style:    break;
@@ -203,6 +209,39 @@ void Display::showInstrumentPicker (int slot, int currentProgram, std::function<
     };
     addAndMakeVisible (instrumentPicker.get());
     showView (StyleView::instruments);
+}
+
+bool Display::showDrumKitPicker (int slot)
+{
+    if (! getDrumKitChoices || ! onDrumKitChosen)
+        return false;
+
+    destroySubView();   // one sub-page at a time
+    instrumentSlot = slot;
+    drumKitPicker = std::make_unique<SfzStylePicker> (getDrumKitChoices(), StylePageText::drumKitHeading,
+                                                      juce::String::fromUTF8 (StylePageText::drumKitHintUtf8),
+                                                      getCurrentDrumKitId ? getCurrentDrumKitId() : juce::String());
+    drumKitPicker->setScale (scale);
+    drumKitPicker->onChosen = [this] (const juce::String& entryId)
+    {
+        onDrumKitChosen (entryId);
+        // Back to the style, after the picker's own click (as the instrument picker).
+        const juce::Component::SafePointer<Display> safeThis (this);
+        juce::MessageManager::callAsync ([safeThis]
+        {
+            if (safeThis != nullptr && safeThis->getView() == StyleView::instruments)
+                safeThis->closeSubView();
+        });
+    };
+    addAndMakeVisible (drumKitPicker.get());
+    showView (StyleView::instruments);
+    return true;
+}
+
+void Display::setDrumKitName (const juce::String& kitName)
+{
+    if (currentStyleComponent)
+        currentStyleComponent->setDrumKitName (kitName);
 }
 
 std::vector<juce::Component*> Display::getTitleActions()

@@ -12,6 +12,7 @@
 #include "CurrentStyleComponent.h"
 #include "TrackListComponent.h"
 #include "InstrumentPicker.h"
+#include "SFZLibraryUI.h"
 
 /**
  * @class Display
@@ -33,6 +34,9 @@ namespace StylePageText
     inline const char* const  styleSettingsUtf8 = "Style settings\xe2\x80\xa6";
     inline const juce::String tracksTitle   = "Choose track";
     inline const juce::String instrumentsTitle = "Choose instrument";
+    inline const juce::String drumKitTitle     = "Choose drum kit";
+    inline const juce::String drumKitHeading   = "Drum kit for channel 10";
+    inline const char* const  drumKitHintUtf8  = "Voices \xe2\x80\xba SFZ library adds kits";   // U+203A
     inline const char* const  slotSeparatorUtf8 = " \xc2\xb7 slot ";   // "Choose track · slot 3"
     inline const juce::String tracks        = "Tracks";
     inline const juce::String openAStyle    = "Open a style on the left";
@@ -117,6 +121,15 @@ public:
     void resetView();
     /** The "Choose instrument - Slot N" sub-page; a pick reports the GM program, then the Style page returns. */
     void showInstrumentPicker(int slot, int currentProgram, std::function<void(int program)> onChosen);
+    /** A drum strip's "Choose drum kit - Slot N" sub-page: getDrumKitChoices' list, getCurrentDrumKitId marked; a pick
+        goes to onDrumKitChosen, then the Style page returns. False (nothing opens) while the host offers no kits. */
+    bool showDrumKitPicker(int slot);
+    /** Kit choices as (library entry id, name); an empty id means "no drum kit". */
+    std::function<std::vector<std::pair<juce::String, juce::String>>()> getDrumKitChoices;
+    std::function<juce::String()> getCurrentDrumKitId;
+    std::function<void(const juce::String& entryId)> onDrumKitChosen;
+    /** The open style's drum kit name, for its percussion strips (empty = none). */
+    void setDrumKitName(const juce::String& kitName);
     juce::String getViewTitle() const;
     juce::String getViewSubtitle() const;
     std::vector<juce::Component*> getTitleActions();
@@ -329,6 +342,7 @@ private:
     void showNotes(std::unique_ptr<TableContainer> notes, const juce::String& title, const juce::String& subtitle);
     std::unique_ptr<TableContainer> notesContainer;
     std::unique_ptr<InstrumentPicker> instrumentPicker;
+    std::unique_ptr<SfzStylePicker> drumKitPicker;   ///< shown in the instruments view, as the instrument picker
     int instrumentSlot {};
     juce::String notesTitle, notesSubtitle;
 };

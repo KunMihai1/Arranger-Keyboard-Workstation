@@ -64,6 +64,7 @@ void MainComponent::voicesPageInit()
     sfzLibraryUI->onLibraryChanged = [this]
     {
         sfzManager.save (IOHelper::getFile (AppDataNames::sfzLibraryFile));
+        refreshDrumKitCaption();   // Assign's Drum kit / Remove can change the kit name the drum strips show
         if (audioHandler != nullptr && MIDIDevice.isOpenAudioOUT())
             loadSfzForCurrentStyle();
     };

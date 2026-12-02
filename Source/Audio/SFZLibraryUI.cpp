@@ -2,6 +2,8 @@
 #include "PersistedKeys.h"
 #include "UI/Voices/VoicesPageLayout.h"
 
+#include <set>
+
 namespace SfzLibraryLayout
 {
     // Import mappings' style list, board px at scale 1: as wide as the instrument picker's search, eight LCD rows.
@@ -12,6 +14,7 @@ namespace SfzLibraryLayout
 
     constexpr size_t oneInstrument = 1;   // more and the row says "N instruments"
     constexpr int    noProgram     = -1;  // the SFZ plays nothing in the open style: the picker marks no program
+    constexpr int    searchToDrumKit = 12;   // the Drum kit button sits this far right of the picker's search box
 
     int scaled (int boardLength, float scale) { return juce::roundToInt (static_cast<float> (boardLength) * scale); }
 }
@@ -34,6 +37,7 @@ namespace SfzLibraryStrings
     const juce::String inWord           = " in ";
     const juce::String nothingMessage   = "No other style has mappings to import";
     const juce::String importedInto     = "Mappings imported into ";
+    const juce::String drumKitIn        = " is the drum kit in ";
 
     const juce::String chooseFileTitle  = "Select SFZ File";
     const juce::String sfzFilePattern   = "*.sfz";
@@ -49,19 +53,63 @@ juce::String sfzAssignmentText (const SFZLibraryData& data, const juce::String& 
             if (assignedEntry == entryId)
                 programs.push_back (program);
 
-    if (programs.empty())
+    const auto kit = data.styleDrumKits.find (styleId);
+    const bool isDrumKit = kit != data.styleDrumKits.end() && kit->second == entryId;
+    const auto uses = programs.size() + (isDrumKit ? SfzLibraryLayout::oneInstrument : size_t {});
+
+    if (uses == size_t {})
         return {};
-    if (programs.size() > SfzLibraryLayout::oneInstrument)
-        return juce::String (static_cast<int> (programs.size())) + SfzLibraryStrings::instrumentsSuffix;
+    if (uses > SfzLibraryLayout::oneInstrument)
+        return juce::String (static_cast<int> (uses)) + SfzLibraryStrings::instrumentsSuffix;
+    if (isDrumKit)
+        return SfzLibraryText::drumKitRow;
     const auto& names = getGMInstrumentNames();
     return juce::isPositiveAndBelow (programs.front(), names.size()) ? names[programs.front()] : juce::String (programs.front());
 }
 
 //==============================================================================
+// SfzAssignPage
+
+SfzAssignPage::SfzAssignPage (int currentProgram, bool isDrumKit) : InstrumentPicker (currentProgram)
+{
+    drumKitButton.setLedOn (isDrumKit);
+    drumKitButton.onClick = [this] { chooseDrumKit(); };
+    addAndMakeVisible (drumKitButton);
+}
+
+void SfzAssignPage::setScale (float newScale)
+{
+    scale = newScale;
+    drumKitButton.setScale (scale);
+    InstrumentPicker::setScale (scale);   // lays out again, the button too
+}
+
+void SfzAssignPage::chooseDrumKit()
+{
+    if (onDrumKitChosen)
+        onDrumKitChosen();
+}
+
+bool SfzAssignPage::isDrumKitLit() const
+{
+    return drumKitButton.isLedOn();
+}
+
+void SfzAssignPage::resized()
+{
+    InstrumentPicker::resized();
+    const auto search = instrumentPickerLayout (getLocalBounds(), scale).search;
+    drumKitButton.setBounds (juce::Rectangle<float> (static_cast<float> (search.getRight()) + static_cast<float> (SfzLibraryLayout::searchToDrumKit) * scale,
+                                                     static_cast<float> (search.getY()), drumKitButton.getExactWidth(),
+                                                     static_cast<float> (search.getHeight())).toNearestInt());
+}
+
+//==============================================================================
 // SfzStylePicker
 
-SfzStylePicker::SfzStylePicker (std::vector<std::pair<juce::String, juce::String>> idsAndNames)
-    : styles (std::move (idsAndNames))
+SfzStylePicker::SfzStylePicker (std::vector<std::pair<juce::String, juce::String>> idsAndNames, const juce::String& headingText,
+                                const juce::String& hintText, const juce::String& currentId)
+    : styles (std::move (idsAndNames)), heading (headingText), hint (hintText), current (currentId)
 {
     list.setModel (this);
     list.setColour (juce::ListBox::backgroundColourId, juce::Colours::transparentBlack);
@@ -97,8 +145,12 @@ int SfzStylePicker::getNumRows()
 
 void SfzStylePicker::paintListBoxItem (int row, juce::Graphics& g, int width, int height, bool rowIsSelected)
 {
-    if (juce::isPositiveAndBelow (row, static_cast<int> (styles.size())))
-        StageLcd::paintRow (g, { width, height }, scale, styles[static_cast<size_t> (row)].second, {}, rowIsSelected);
+    if (! juce::isPositiveAndBelow (row, static_cast<int> (styles.size())))
+        return;
+    const auto& [id, name] = styles[static_cast<size_t> (row)];
+    const bool isCurrent = current.isNotEmpty() && id == current;
+    StageLcd::paintRow (g, { width, height }, scale, name, isCurrent ? juce::String::fromUTF8 (SfzLibraryText::currentMarkUtf8) : juce::String(),
+                        rowIsSelected || isCurrent);
 }
 
 void SfzStylePicker::listBoxItemClicked (int row, const juce::MouseEvent&)
@@ -109,8 +161,8 @@ void SfzStylePicker::listBoxItemClicked (int row, const juce::MouseEvent&)
 void SfzStylePicker::paint (juce::Graphics& g)
 {
     using namespace SfzLibraryLayout;
-    const auto heading = getLocalBounds().withWidth (scaled (styleListWidth, scale)).withHeight (scaled (StageMetrics::headingHeight, scale));
-    StageLcd::paintHeading (g, heading.toFloat(), scale, SfzLibraryStrings::importHeading, SfzLibraryStrings::importHint);
+    const auto headingArea = getLocalBounds().withWidth (scaled (styleListWidth, scale)).withHeight (scaled (StageMetrics::headingHeight, scale));
+    StageLcd::paintHeading (g, headingArea.toFloat(), scale, heading, hint);
     StageLcd::paintPanel (g, list.getBounds().expanded (int {}, scaled (StageMetrics::lcdListPadding, scale)).toFloat(), scale);
 }
 
@@ -313,13 +365,21 @@ void SFZLibraryUI::assignToStyleTrack()
                 playing = program;
 
     closeSubPage();
-    instrumentPage = std::make_unique<InstrumentPicker> (playing);
+    instrumentPage = std::make_unique<SfzAssignPage> (playing, manager.getDrumKitEntryId (styleId) == entryId);
     instrumentPage->onChosen = [this, styleId, entryId, fileName] (int program)
     {
         manager.assignToStyleInstrument (styleId, program, entryId);
         if (onLibraryChanged) onLibraryChanged();
         libraryList.repaint();
         say (getGMInstrumentName (program) + playsWord + fileName + inWord + currentStyleName());
+        closeSubPageAfterClick();
+    };
+    instrumentPage->onDrumKitChosen = [this, styleId, entryId, fileName]
+    {
+        manager.assignDrumKit (styleId, entryId);
+        if (onLibraryChanged) onLibraryChanged();
+        libraryList.repaint();
+        say (fileName + drumKitIn + currentStyleName());
         closeSubPageAfterClick();
     };
     subPageOpened (assignTitle + fileName);
@@ -359,12 +419,18 @@ void SFZLibraryUI::importMappings()
     using namespace SfzLibraryStrings;
     const juce::String currentId = currentStyleId();
 
-    // The styles to import from: every one with at least one mapping, other than the open style.
-    std::vector<std::pair<juce::String, juce::String>> sourceStyles;
+    // The styles to import from: every one with at least one mapping or a drum kit, other than the open style.
+    std::set<juce::String> sourceIds;
     for (const auto& [styleId, mappings] : manager.getData().styleMappings)
+        if (! mappings.empty())
+            sourceIds.insert (styleId);
+    for (const auto& [styleId, kitEntry] : manager.getData().styleDrumKits)
+        sourceIds.insert (styleId);
+    sourceIds.erase (currentId);
+
+    std::vector<std::pair<juce::String, juce::String>> sourceStyles;
+    for (const auto& styleId : sourceIds)
     {
-        if (styleId == currentId || mappings.empty())
-            continue;
         const auto name = getStyleNameForId ? getStyleNameForId (styleId) : juce::String();
         sourceStyles.push_back ({ styleId, name.isNotEmpty() ? name : styleId });
     }
@@ -378,7 +444,7 @@ void SFZLibraryUI::importMappings()
                [] (const auto& first, const auto& second) { return first.second.compareNatural (second.second) < int {}; });
 
     closeSubPage();
-    stylePage = std::make_unique<SfzStylePicker> (std::move (sourceStyles));
+    stylePage = std::make_unique<SfzStylePicker> (std::move (sourceStyles), importHeading, importHint);
     stylePage->onChosen = [this, currentId] (const juce::String& sourceId)
     {
         manager.importMappingsFromStyle (sourceId, currentId);
