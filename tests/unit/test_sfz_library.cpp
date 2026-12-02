@@ -62,6 +62,12 @@ namespace SfzLibraryTestText
     const juce::String drumRemoveTitle = "removeEntry: a drum kit using the entry is dropped";
     const juce::String drumImportTitle = "importMappingsFromStyle: copies the source's drum kit, even when it has no other mapping";
     const juce::String drumSaveTitle   = "save then load keeps drum kits; a file from before drum kits loads with none";
+    const juce::String movedFileTitle  = "a moved or deleted SFZ file is reported missing, for the entry and for the strip that plays it";
+
+    const juce::String presentFileMissing    = "an SFZ file that exists was reported missing";
+    const juce::String movedFileNotReported  = "the strip's SFZ file is gone but was not reported";
+    const juce::String unmappedReported      = "a strip with no SFZ assigned was reported as a missing file";
+    const juce::String entryNotMarkedMissing = "the entry whose file is gone does not say so";
 
     const juce::String drumKitLost           = "the style's drum kit did not resolve to its SFZ file";
     const juce::String drumKitNotOnChannel   = "channel 10 should play the style's drum kit";
@@ -111,6 +117,31 @@ public:
         removingAnEntryDropsItsDrumKit();
         importingCopiesTheDrumKit();
         drumKitsSurviveSaveAndOldFilesStillLoad();
+        aMovedFileIsReportedMissing();
+    }
+
+    /*  Owner, 2026-12-02: "it says no SFZ assigned to Electric Guitar (clean)" while the library showed one. The
+        entry pointed at the SFZ's old folder (the library had moved), so nothing loaded and nothing said why. */
+    void aMovedFileIsReportedMissing()
+    {
+        using namespace SfzLibraryTestValues;
+        using namespace SfzLibraryTestText;
+        beginTest (movedFileTitle);
+
+        SFZLibraryManager library;
+        juce::File movedFile;
+        {
+            TemporarySfz guitar;
+            movedFile = guitar.get();
+            library.assignToStyleInstrument (popStyle, pianoInstrument, library.addFile (movedFile));
+            expect (library.getMissingSfzForStrip (popStyle, melodicChannel, pianoInstrument) == juce::File(), presentFileMissing);
+            expect (! library.getEntries().front().isFileMissing(), presentFileMissing);
+        }   // the temporary file is deleted here: the entry now points at nothing
+
+        expect (library.getMissingSfzForStrip (popStyle, melodicChannel, pianoInstrument) == movedFile, movedFileNotReported);
+        expect (library.getEntries().front().isFileMissing(), entryNotMarkedMissing);
+        expect (library.getMissingSfzForStrip (popStyle, melodicChannel, bassInstrument) == juce::File(), unmappedReported);
+        expect (library.getMissingSfzForStrip (popStyle, drumChannel, noInstrument) == juce::File(), unmappedReported);
     }
 
 private:

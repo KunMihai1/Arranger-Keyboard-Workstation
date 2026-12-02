@@ -142,6 +142,17 @@ juce::File SFZLibraryManager::getSfzForStrip(const juce::String& styleId, int mi
                                                     : getSfzForStyleInstrument(styleId, instrumentNumber);
 }
 
+juce::File SFZLibraryManager::getMissingSfzForStrip(const juce::String& styleId, int midiChannel, int instrumentNumber) const
+{
+    const auto assigned = getSfzForStrip(styleId, midiChannel, instrumentNumber);
+    return assigned != juce::File() && ! assigned.existsAsFile() ? assigned : juce::File();
+}
+
+bool SFZLibraryEntry::isFileMissing() const
+{
+    return sfzPath.isNotEmpty() && ! getFile().existsAsFile();
+}
+
 void SFZLibraryManager::assignToStyleInstrument(const juce::String& styleId, int instrumentNumber, const juce::String& entryId)
 {
     if (styleId.isEmpty() || instrumentNumber < GeneralMidiRange::lowestInstrument || instrumentNumber > GeneralMidiRange::highestInstrument || getEntryById(entryId) == nullptr)

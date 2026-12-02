@@ -36,6 +36,41 @@ namespace TrackInstrumentPlaybackTestValues
     constexpr int    notReported      = -1;
     constexpr int    noInstrument     = -1;
     constexpr int    notReportedYet   = -2;    // neither a program nor "no instrument"
+
+    // Track playback through the SFZ engine (owner, 2026-12-02: "volume at 0, I still hear everything";
+    // a yt2midi song "sounds really wrong": its bends and expression were dropped)
+    const juce::String startSendsVolume  = "Start sends each strip's volume to the internal engine, not only to MIDI out";
+    const juce::String faderReachesEngine = "a fader move while playing reaches the internal engine (CC7), program too";
+    const juce::String drumsNoProgram     = "the drum channel gets its volume but no program change";
+    const juce::String expressionPlays    = "the player keeps a file's bends, expression and sustain";
+    const juce::String stripOwnsVolume    = "the player drops a file's volume (CC7) and program changes: the strip owns them";
+    const juce::String noMetaEvents       = "the player drops meta events (tempo, text)";
+    const juce::String volumeNotDelivered = "no CC7 with the strip's volume reached the engine";
+    constexpr double mutedVolume       = 0.0;
+    constexpr int    channelVolumeCC   = 7;
+    constexpr int    expressionCC      = 11;
+    constexpr int    sustainCC         = 64;
+    constexpr int    expressionValue   = 90;
+    constexpr int    sustainDown       = 127;
+    constexpr int    fileVolume        = 100;
+    constexpr int    bendUp            = 12000;   // of 0-16383, centre 8192
+    constexpr int    drumChannel       = 10;
+    constexpr int    keepCurrent       = -1;
+    constexpr double bendSeconds       = 0.6;
+    constexpr double expressionSeconds = 0.7;
+    constexpr double tempoMicrosPerQuarter = 500000.0;
+    const juce::String lyricText = "la";
+    constexpr int    lyricMetaType     = 5;       // Standard MIDI File meta event 0x05: a lyric
+    constexpr int    playableCount     = 5;       // note on, note off, bend, CC11, CC64
+    const juce::String stopResets      = "Stop puts the tracks' channels back to rest: no bend, pedal up, full expression";
+    const juce::String handsKeepExpression = "Stop must not touch a hand's expression (the Effects page owns it)";
+    constexpr int    pitchWheelCentre  = 8192;
+    constexpr int    sustainUp         = 0;
+    constexpr int    expressionFull    = 127;
+    constexpr int    handChannel       = 16;      // the right hand
+    constexpr int    leftHandChannel   = 1;
+    constexpr int    stripChannel      = 2;       // the first style strip's channel
+    const juce::String keepCurrentSendsNothing = "keepCurrent for volume and instrument sends nothing";
 }
 
 /*
@@ -55,6 +90,9 @@ public:
         checkConfigurationTakesStrip();
         checkChoiceIsReported();
         checkNewTrackTakesItsInstrument();
+        checkStartSendsStripVolume();
+        checkSettingsReachEngine();
+        checkPlayableEvents();
     }
 
 private:
@@ -208,6 +246,121 @@ private:
         if (pickTrack != nullptr)
             pickTrack ({ pickedTrackName, juce::Uuid(), TrackTypeNames::percussion, configProgram });
         expectEquals (reportedProgram, notReportedYet);    // drums play on their own channel: nothing to reload
+    }
+
+    /** True when the messages hold a CC with this number and value on this channel. */
+    static bool hasController (const std::vector<juce::MidiMessage>& messages, int channel, int number, int value)
+    {
+        return std::any_of (messages.begin(), messages.end(), [&] (const juce::MidiMessage& message)
+        {
+            return message.isController() && message.getChannel() == channel
+                && message.getControllerNumber() == number && message.getControllerValue() == value;
+        });
+    }
+
+    void checkStartSendsStripVolume()
+    {
+        using namespace TrackInstrumentPlaybackTestValues;
+        beginTest (startSendsVolume);
+
+        TrackEntry entry;
+        entry.uuid = TrackEntry::generateUUID();
+        entry.type = TrackType::Melodic;
+        entry.originalBPM = fileTempo;
+        entry.originalSequenceTicks.addEvent (juce::MidiMessage::noteOn (trackChannel, noteNumber, noteVelocity).withTimeStamp (noteOnSeconds));
+        entry.originalSequenceTicks.addEvent (juce::MidiMessage::noteOff (trackChannel, noteNumber).withTimeStamp (noteOffSeconds));
+        entry.originalSequenceTicks.updateMatchedPairs();
+
+        std::unordered_map<juce::Uuid, TrackEntry*> entries { { entry.uuid, &entry } };
+        CurrentStyleComponent panel (styleName, entries, {}, {});
+        std::vector<juce::MidiMessage> engine;   // what the SFZ engine is given (no MIDI out here)
+        panel.setMidiInjectCallback ([&engine] (const juce::MidiMessage& message) { engine.push_back (message); });
+        auto* strip = panel.getAllTracks()[firstSlot];
+        strip->setUUID (entry.uuid);
+        strip->setVolumeSlider (mutedVolume);
+
+        panel.applyBPMchangeBeforePlayback (fileTempo, true);
+        panel.startPlaying();
+        panel.stopPlaying (false);
+
+        expect (hasController (engine, strip->getChannel(), channelVolumeCC, static_cast<int> (mutedVolume)), volumeNotDelivered);
+    }
+
+    void checkSettingsReachEngine()
+    {
+        using namespace TrackInstrumentPlaybackTestValues;
+        MultipleTrackPlayer player (std::weak_ptr<juce::MidiOutput> {});
+        std::vector<juce::MidiMessage> engine;
+        player.onMidiMessage = [&engine] (const juce::MidiMessage& message) { engine.push_back (message); };
+
+        beginTest (faderReachesEngine);
+        player.updatePlaybackSettings (trackChannel, static_cast<int> (mutedVolume), chosenProgram);
+        expect (hasController (engine, trackChannel, channelVolumeCC, static_cast<int> (mutedVolume)), volumeNotDelivered);
+        expect (std::any_of (engine.begin(), engine.end(), [] (const juce::MidiMessage& message)
+                { return message.isProgramChange() && message.getProgramChangeNumber() == chosenProgram; }));
+
+        beginTest (drumsNoProgram);
+        engine.clear();
+        player.updatePlaybackSettings (drumChannel, static_cast<int> (stripVolume), chosenProgram);
+        expect (hasController (engine, drumChannel, channelVolumeCC, static_cast<int> (stripVolume)), volumeNotDelivered);
+        expect (std::none_of (engine.begin(), engine.end(), [] (const juce::MidiMessage& message) { return message.isProgramChange(); }));
+
+        beginTest (keepCurrentSendsNothing);
+        engine.clear();
+        player.updatePlaybackSettings (trackChannel, keepCurrent, keepCurrent);
+        expect (engine.empty(), keepCurrentSendsNothing);
+
+        beginTest (stopResets);   // a strip's channel (2..15), not a hand's
+        TrackEntry entry;
+        entry.sequence.addEvent (juce::MidiMessage::noteOn (stripChannel, noteNumber, noteVelocity).withTimeStamp (noteOnSeconds));
+        entry.sequence.addEvent (juce::MidiMessage::noteOff (stripChannel, noteNumber).withTimeStamp (noteOffSeconds));
+        player.setTracks ({ entry });
+        engine.clear();
+        player.stop (false);
+        expect (std::any_of (engine.begin(), engine.end(), [] (const juce::MidiMessage& message)
+                { return message.isPitchWheel() && message.getChannel() == stripChannel && message.getPitchWheelValue() == pitchWheelCentre; }),
+                stopResets);
+        expect (hasController (engine, stripChannel, sustainCC, sustainUp), stopResets);
+        expect (hasController (engine, stripChannel, expressionCC, expressionFull), stopResets);
+        for (const int hand : { leftHandChannel, handChannel })
+        {
+            expect (! hasController (engine, hand, expressionCC, expressionFull), handsKeepExpression);
+            expect (! hasController (engine, hand, sustainCC, sustainUp), handsKeepExpression);
+        }
+    }
+
+    void checkPlayableEvents()
+    {
+        using namespace TrackInstrumentPlaybackTestValues;
+        juce::MidiMessageSequence file;
+        file.addEvent (juce::MidiMessage::tempoMetaEvent (static_cast<int> (tempoMicrosPerQuarter)).withTimeStamp (atStart));
+        file.addEvent (juce::MidiMessage::textMetaEvent (lyricMetaType, lyricText).withTimeStamp (atStart));
+        file.addEvent (juce::MidiMessage::controllerEvent (trackChannel, channelVolumeCC, fileVolume).withTimeStamp (atStart));
+        file.addEvent (juce::MidiMessage::programChange (trackChannel, filesProgram).withTimeStamp (atStart));
+        file.addEvent (juce::MidiMessage::noteOn (trackChannel, noteNumber, noteVelocity).withTimeStamp (noteOnSeconds));
+        file.addEvent (juce::MidiMessage::pitchWheel (trackChannel, bendUp).withTimeStamp (bendSeconds));
+        file.addEvent (juce::MidiMessage::controllerEvent (trackChannel, expressionCC, expressionValue).withTimeStamp (expressionSeconds));
+        file.addEvent (juce::MidiMessage::controllerEvent (trackChannel, sustainCC, sustainDown).withTimeStamp (expressionSeconds));
+        file.addEvent (juce::MidiMessage::noteOff (trackChannel, noteNumber).withTimeStamp (noteOffSeconds));
+        file.updateMatchedPairs();
+
+        const auto played = TrackPlayback::playableEvents (file);
+        std::vector<juce::MidiMessage> messages;
+        for (int eventIndex {}; eventIndex < played.getNumEvents(); ++eventIndex)
+            messages.push_back (played.getEventPointer (eventIndex)->message);
+
+        beginTest (expressionPlays);
+        expect (std::any_of (messages.begin(), messages.end(), [] (const juce::MidiMessage& message) { return message.isPitchWheel(); }));
+        expect (hasController (messages, trackChannel, expressionCC, expressionValue));
+        expect (hasController (messages, trackChannel, sustainCC, sustainDown));
+        expectEquals (played.getNumEvents(), playableCount);
+
+        beginTest (stripOwnsVolume);
+        expect (! hasController (messages, trackChannel, channelVolumeCC, fileVolume));
+        expect (std::none_of (messages.begin(), messages.end(), [] (const juce::MidiMessage& message) { return message.isProgramChange(); }));
+
+        beginTest (noMetaEvents);
+        expect (std::none_of (messages.begin(), messages.end(), [] (const juce::MidiMessage& message) { return message.isMetaEvent(); }));
     }
 };
 

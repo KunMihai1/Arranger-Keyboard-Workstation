@@ -13,6 +13,22 @@ status: evergreen
 
 Append-only. Newest entries at the TOP. Never edit past entries.
 
+## 2026-12-02 — Track playback with the SFZ engine: expression, fader, missing files (`fix/track-playback-expression`)
+- Owner played a yt2midi `song.mid` through a style with the SFZ engine: "sounds really wrong", "no SFZ assigned to
+  Electric Guitar (clean)" although assigned, "volume at 0, I still hear everything". Spec
+  `2026-12-02-track-playback-expression-design.md`, signed off.
+- Causes (read in the code): the track player kept only note on/off (bends, CC11, CC64 dropped); strip CC7 / program
+  went only to MIDI out, never to `onMidiMessage` (the SFZ engine); the guitar's library entry pointed at the SFZ's old
+  folder (`Downloads`, gone), shown as assigned. Ruled out: a channel mismatch (both sides use `Track::getChannel()`).
+- Fix: `TrackPlayback::playableEvents` (all channel messages but program change and CC7), `send()` to both outputs,
+  `stop()` resets bend / CC64 / CC11 on the tracks' channels only; "(file missing)" rows and the notice names the file.
+- Tests first: 11 checks red on the old code (bends / CC11 / CC64 dropped, no CC7 or program to the engine, missing
+  file not reported). Unit 6536 / 0 (+28), arranger 770 / 0, integration 130 / 0 (+7 skipped). Names check clean.
+- Sonnet review: no blocker. Fixed: the stop test used channel 1 (a hand) → strip channel 2, both hands asserted
+  untouched; a reused test title. Verified and kept: CC11 reset = the engine's default (unity); SFZero handles pitch
+  wheel; `startPlaying` stops before `setTracks` (no new race). Accepted: a file's effect CCs stay on its channel.
+- Branch stacked on `feat/drum-kit-sfz` (PR #101; both touch the SFZ library and `MainComponentPlayback.cpp`).
+
 ## 2026-12-02 — Backlog: voice track added (owner)
 - Owner Backlog › new section 1c: **Voice track** (⬜): play a song's separated singer (`vocals.wav` from the owner's
   yt2midi tool) in sync with the MIDI, own volume / mute. Checked first: no audio-file playback exists in `Source/`.

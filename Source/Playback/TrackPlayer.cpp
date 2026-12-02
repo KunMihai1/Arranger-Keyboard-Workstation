@@ -15,6 +15,11 @@ namespace
     constexpr int    lowestMidiChannel  = 1;
     constexpr int    highestMidiChannel = 16;
     constexpr int    channelVolumeCC    = 7;
+    constexpr int    expressionCC       = 11;
+    constexpr int    sustainCC          = 64;
+    constexpr int    controllerOff      = 0;
+    constexpr int    controllerFull     = 127;
+    constexpr int    pitchWheelCentre   = 8192;  // no bend
     constexpr int    timerIntervalMs    = 10;
     constexpr double noTime             = 0.0;
     constexpr int    oneSequence        = 1;     // size() - oneSequence is the newest index
@@ -33,6 +38,22 @@ namespace
     }
 }
 
+juce::MidiMessageSequence TrackPlayback::playableEvents (const juce::MidiMessageSequence& sequence)
+{
+    juce::MidiMessageSequence playable;
+    for (int eventIndex {}; eventIndex < sequence.getNumEvents(); ++eventIndex)
+    {
+        const auto& msg = sequence.getEventPointer (eventIndex)->message;
+        const bool isChannelMessage = msg.getChannel() != noChannel;   // meta and sysex events have none
+        const bool stripOwnsIt = msg.isProgramChange()
+                              || (msg.isController() && msg.getControllerNumber() == channelVolumeCC);
+        if (isChannelMessage && ! stripOwnsIt)
+            playable.addEvent (msg);
+    }
+    playable.updateMatchedPairs();
+    return playable;
+}
+
 MultipleTrackPlayer::MultipleTrackPlayer(std::weak_ptr<juce::MidiOutput> out): outputDevice{out}
 {
     clock.setTempo(defaultBpm);
@@ -49,21 +70,12 @@ void MultipleTrackPlayer::setTracks(const std::vector<TrackEntry>& newTracks)
 
     for (auto& trackEntry : newTracks)
     {
-        juce::MidiMessageSequence filteredSeq;
-
-        // The notes keep the channel the style panel gave them (the strip's).
-        for (int eventIndex {}; eventIndex < trackEntry.sequence.getNumEvents(); ++eventIndex)
-        {
-            const auto& msg = trackEntry.sequence.getEventPointer(eventIndex)->message;
-            if (msg.isNoteOn() || msg.isNoteOff())
-                filteredSeq.addEvent(msg);
-        }
+        // The events keep the channel the style panel gave them (the strip's).
+        juce::MidiMessageSequence filteredSeq = TrackPlayback::playableEvents (trackEntry.sequence);
 
         //apply small startup delay, not in the same for so it's safer glitch wise because of pairs note on-note off
         if (filteredSeq.getNumEvents() > int {})
         {
-            filteredSeq.updateMatchedPairs();
-            
             /*
             for (int e = 0; e < filteredSeq.getNumEvents(); ++e)
             {
@@ -99,15 +111,19 @@ void MultipleTrackPlayer::stop(bool shouldModify)
             });
     }
 
-    auto sharedPtrDev = outputDevice.lock();
     for (int channel = lowestMidiChannel; channel <= highestMidiChannel; ++channel)
-    {
-        auto msg = juce::MidiMessage::allNotesOff(channel);
-        if (sharedPtrDev)
-            sharedPtrDev->sendMessageNow(msg);
-        if (onMidiMessage)
-            onMidiMessage(msg);
-    }
+        send (juce::MidiMessage::allNotesOff (channel));
+
+    // The controllers a file moves, back to rest on the tracks' channels: a stop mid-bend or with the pedal down must
+    // not leave a channel bent, sustaining or quiet for the next play. The hands' channels are left alone (the
+    // Effects page owns their expression).
+    for (const auto& track : currentTracks)
+        if (const int channel = sequenceChannel (track); channel != noChannel)
+        {
+            send (juce::MidiMessage::pitchWheel (channel, pitchWheelCentre));
+            send (juce::MidiMessage::controllerEvent (channel, sustainCC, controllerOff));
+            send (juce::MidiMessage::controllerEvent (channel, expressionCC, controllerFull));
+        }
 
     if (shouldModify)
     {
@@ -133,14 +149,21 @@ void MultipleTrackPlayer::start()
 
 void MultipleTrackPlayer::updatePlaybackSettings(int channel, int newVolume, int newInstrument)
 {
-    if (auto sharedPtrDev=outputDevice.lock())
-    {
-        if (newInstrument != TrackEntryDefaults::keepCurrent && channel != drumChannel)
-            sharedPtrDev->sendMessageNow(juce::MidiMessage::programChange(channel, newInstrument));
+    // Both outputs, as the timer sends the notes: MIDI out and the internal SFZ engine (onMidiMessage). Before, only
+    // MIDI out got them, so with the SFZ engine a strip's fader did nothing (owner, 2026-12-02).
+    if (newInstrument != TrackEntryDefaults::keepCurrent && channel != drumChannel)
+        send (juce::MidiMessage::programChange (channel, newInstrument));
 
-        if (newVolume != TrackEntryDefaults::keepCurrent)
-            sharedPtrDev->sendMessageNow(juce::MidiMessage::controllerEvent(channel, channelVolumeCC, newVolume));
-    }
+    if (newVolume != TrackEntryDefaults::keepCurrent)
+        send (juce::MidiMessage::controllerEvent (channel, channelVolumeCC, newVolume));
+}
+
+void MultipleTrackPlayer::send (const juce::MidiMessage& message)
+{
+    if (auto sharedPtrDev = outputDevice.lock())
+        sharedPtrDev->sendMessageNow (message);
+    if (onMidiMessage)
+        onMidiMessage (message);
 }
 
 MultipleTrackPlayer::~MultipleTrackPlayer()

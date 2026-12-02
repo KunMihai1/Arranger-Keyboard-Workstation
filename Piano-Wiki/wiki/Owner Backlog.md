@@ -163,8 +163,12 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
 ## 1c. New features (owner, 2026-12-02)
 - 🟡 **Drum kit for channel 10, per style** (`feat/drum-kit-sfz`): with the internal SFZ engine the drums were always
   silent; now each style picks an SFZ kit (Voices › SFZ library › Assign… › Drum kit, or the drum strip's button).
-  Built and tested (unit 6508 / arranger 770 / integration 130, all green), **waiting for the owner's OK to commit**.
+  Built and tested (unit 6508 / arranger 770 / integration 130, all green); committed, **PR #101** open.
   Manual test plan `docs/superpowers/test-plans/2026-12-02-drum-kit-sfz.md`.
+- 🟡 **A MIDI song played through a style sounds wrong with SFZ** (owner, 2026-12-02: "really wrong", "no SFZ for
+  Electric Guitar (clean)", "volume at 0, I still hear everything"). Fixed on `fix/track-playback-expression`: bends /
+  expression / sustain now play, the fader reaches the SFZ engine, a moved SFZ file shows "(file missing)". Unit 6536 /
+  arranger 770 / integration 130 green, reviewed; **waiting for the owner's OK to commit**.
 - ⬜ **Voice track: the original singer with the MIDI** (owner, 2026-12-02). The app plays MIDI only (no audio-file
   playback anywhere in `Source/`), so a song's vocal line can only sound as notes on an instrument ("like a mosquito,
   no expression"). The owner's yt2midi tool already gives each song's separated voice (`vocals.wav`, lead + backing,

@@ -19,7 +19,12 @@ namespace SfzLibraryText
     inline const juce::String drumKit         = "Drum kit (channel 10)";
     inline const juce::String drumKitRow      = "Drum kit";   ///< what the row says when the entry is the open style's kit
     inline const char* const  currentMarkUtf8 = "\xe2\x97\x82";   // U+25C2, as the instrument picker: the choice in use
+    inline const juce::String fileMissing     = " (file missing)";   ///< after the name of an entry whose file is gone
 }
+
+/** A library row's name: the SFZ file's name, marked when the file was moved or deleted (the entry still assigns it,
+    but nothing can load, owner 2026-12-02). */
+juce::String sfzRowName (const SFZLibraryEntry& entry);
 
 /** What an entry plays in a style: the General MIDI instrument it is assigned to, "Drum kit" when it is the style's
     kit, "N instruments" for several, nothing when it is not assigned there. */

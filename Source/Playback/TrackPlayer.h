@@ -18,6 +18,14 @@
 #include "StyleSection.h"
 #include "TempoClock.h"
 
+namespace TrackPlayback
+{
+    /** What the player sends of a track's sequence: its channel messages (notes, pitch bends, expression, sustain,
+        other controllers, aftertouch), without the ones the strip owns (volume CC7 and program changes: the
+        strip's fader and instrument win) and without meta / sysex events. */
+    juce::MidiMessageSequence playableEvents (const juce::MidiMessageSequence& sequence);
+}
+
 /**
  * @class MultipleTrackPlayer
  * @brief Plays multiple MIDI tracks with support for real-time playback control.
@@ -144,6 +152,9 @@ public:
 private:
     /** @brief High-resolution timer callback for playback events. */
     void hiResTimerCallback() override;
+
+    /** Sends a message to MIDI out (if open) and to the internal engine (onMidiMessage, if set). */
+    void send (const juce::MidiMessage& message);
 
     // Member variables
     std::vector<juce::MidiMessageSequence> filteredSequences; /**< Filtered MIDI sequences ready for playback */

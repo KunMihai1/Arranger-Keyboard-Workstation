@@ -44,6 +44,12 @@ namespace SfzLibraryStrings
 }
 
 //==============================================================================
+juce::String sfzRowName (const SFZLibraryEntry& entry)
+{
+    const auto name = entry.sfzPath.isNotEmpty() ? entry.getFile().getFileName() : entry.name;
+    return entry.isFileMissing() ? name + SfzLibraryText::fileMissing : name;
+}
+
 juce::String sfzAssignmentText (const SFZLibraryData& data, const juce::String& styleId, const juce::String& entryId)
 {
     std::vector<int> programs;
@@ -273,8 +279,7 @@ void SFZLibraryUI::paintListBoxItem(int rowNumber, juce::Graphics& g, int width,
     if (! juce::isPositiveAndBelow(rowNumber, entries.size()))
         return;
     const auto& entry = entries[static_cast<size_t>(rowNumber)];
-    const auto fileName = entry.sfzPath.isNotEmpty() ? entry.getFile().getFileName() : entry.name;
-    StageLcd::paintRow(g, { width, height }, scale, fileName, sfzAssignmentText(manager.getData(), currentStyleId(), entry.id), rowIsSelected);
+    StageLcd::paintRow(g, { width, height }, scale, sfzRowName(entry), sfzAssignmentText(manager.getData(), currentStyleId(), entry.id), rowIsSelected);
 }
 
 void SFZLibraryUI::listBoxItemClicked(int row, const juce::MouseEvent& event)

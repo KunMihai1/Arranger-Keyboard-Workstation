@@ -59,5 +59,16 @@ never called) is gone (2026-11-28). The `Track` components provide the editing U
 - **Posted callbacks carry a liveness token** (2026-11-24, fixes the open-style delete crash): `MultipleTrackPlayer` owns a
   `std::shared_ptr<bool> liveness`; every `callAsync` lambda holds a weak copy and returns if it expired, so a stop
   posted just before destruction no longer runs in freed memory (test `CallbackLifetime`).
+> [!key-insight] What the player sends, and the strip's settings (2026-12-02, `fix/track-playback-expression`)
+> `TrackPlayback::playableEvents` (pure, `TrackPlayer.h`) keeps every **channel** message of a track's sequence
+> (notes, pitch bends, CC11 expression, CC64 sustain, other CCs, aftertouch) except **program changes and CC7**, which
+> the strip owns (its instrument and fader), and drops meta / sysex. Before, it kept only note on/off, so a song's
+> slides, vibrato and dynamics never played (a yt2midi vocal line: ~8,600 bends, ~3,200 CC11 dropped).
+> `updatePlaybackSettings` / `syncPlaybackSettings` send through `send()`: MIDI out **and** `onMidiMessage` (the SFZ
+> engine). Before, only MIDI out, so with the SFZ engine a fader did nothing ("volume at 0, I still hear everything").
+> `stop()` puts the tracks' channels back to rest (bend centre, CC64 off, CC11 full), never the hands' 1 / 16 (the
+> Effects page owns their expression). Known consequence: a file's own effect CCs (CC91 reverb, CC10 pan, CC93 …)
+> now reach its track channel's `ChannelDSP` and stay there after Stop.
+
 > [!key-insight] Two engines coexist
 > `MultipleTrackPlayer` (classic) and `ArrangerEngine` (new) are independent. Output is re-routed when switching engines — see commit history on `arranger-engine-phase1`.
