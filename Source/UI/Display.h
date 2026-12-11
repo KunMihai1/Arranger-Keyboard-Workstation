@@ -164,6 +164,17 @@ public:
 
     void setMidiInjectCallback(std::function<void(const juce::MidiMessage&)> cb);
 
+    // Voice track (spec 2026-12-11-voice-track; DisplayVoice.cpp): the open style's voice files and levels.
+    std::function<void()> onVoiceFilesChanged;
+    std::function<void(VoicePart part, float gain)> onVoiceGainChanged;
+    juce::File voiceFileToLoad (VoicePart part) const;
+    float voiceGain (VoicePart part) const;
+    void voiceLoadFinished (VoicePart part, const juce::File& file, bool loaded);
+    /** MUTE on a voice part (an assignable trigger); false with no style open. Returns the new state. */
+    bool toggleVoiceMute (VoicePart part);
+    /** The audio engine's song clock, for the open style's track player (kept for a style opened later). */
+    void setSongClock (std::shared_ptr<SongClockShare> share);
+
     /** Enable/disable Arranger mode on the active style component (remembered across re-creation). */
     void setArrangerModeEnabled(bool shouldEnable);
 
@@ -322,6 +333,7 @@ private:
     std::weak_ptr<juce::MidiOutput> outputDevice; ///< MIDI output device
     juce::PropertiesFile* propertiesFile = nullptr; ///< Application properties file
     std::function<void(const juce::MidiMessage&)> pendingMidiInjectCallback;
+    std::shared_ptr<SongClockShare> pendingSongClock;
     bool arrangerModeEnabled = false;   ///< Remembered Arranger-mode state, applied when a style component is created.
     bool arrangerAutoFillEnabled = false;   ///< Remembered Auto Fill state, applied when a style component is created.
     bool arrangerBassInversion = false;     ///< Remembered Bass Inversion, applied when a style component is created.

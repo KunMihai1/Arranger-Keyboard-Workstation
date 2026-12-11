@@ -169,12 +169,18 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
   Electric Guitar (clean)", "volume at 0, I still hear everything"). Fixed on `fix/track-playback-expression`: bends /
   expression / sustain now play, the fader reaches the SFZ engine, a moved SFZ file shows "(file missing)". Unit 6536 /
   arranger 770 / integration 130 green, reviewed.
-- ⬜ **Voice track: the original singer with the MIDI** (owner, 2026-12-02). The app plays MIDI only (no audio-file
-  playback anywhere in `Source/`), so a song's vocal line can only sound as notes on an instrument ("like a mosquito,
-  no expression"). The owner's yt2midi tool already gives each song's separated voice (`vocals.wav`, lead + backing,
-  same timeline as `song.mid`). Wanted: play that audio in sync with the MIDI playback (start / stop / position,
-  follow tempo changes), with its own volume and mute so the owner can sing instead. Like a Korg Pa's audio player,
-  but locked to the MIDI. Needs a spec and the owner's sign-off first.
+- 🟡 **Voice track: the original singer with the MIDI** (owner, 2026-12-02; spec
+  `docs/superpowers/specs/2026-12-11-voice-track-design.md`, signed off 2026-12-11). Built on `feat/voice-track`,
+  **uncommitted, waiting for the owner's approval**: two voice parts LEAD / BACKING (`vocals_lead.wav` /
+  `vocals_backing.wav` beside the song's MIDI) played in the audio callback, locked to classic / solo playback through a
+  shared song clock, time-stretched with the pitch kept (Signalsmith Stretch, MIT, vendored); per-style tempo mode
+  Fixed / Song ([[ADR-004 Song Timing Fixed Or Song]]; automatic: Song when the song has a voice); volumes / mutes /
+  files / mode saved per style; MUTE LEAD / MUTE BACKING as assignable triggers. Unit 6878 / arranger 770 /
+  integration 130 green, Opus-reviewed (findings fixed). **Open for the owner:** review the VOICE strips board
+  (`docs/superpowers/specs/assets/2026-12-11-voice-track/StyleVoice.png` + `StyleVoiceStates.png`) — the strips (fader,
+  MUTE, Choose…, FIXED | SONG) are built only after that; run the manual test plan
+  (`docs/superpowers/test-plans/2026-12-11-voice-track.md`); approve the commit. Arranger mode / external MIDI: no
+  voice in v1.
 
 ## 1d. Owner, 2026-12-04 (while away: "you do all the work")
 - ✅ **Reviewer agent is Opus, not Sonnet** (`AGENTS.md`, `CLAUDE.md`).
@@ -186,6 +192,13 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
   pieces, wrong notes, pitch bends in classical, violin played as clarinet, guitar plucks lost / too much vibrato,
   static, dynamics). Lives in WSL `~/yt2midi`, outside this repo; measured with its regression evaluation set
   (`uv run yt2midi-eval`, asked for first). Per-track SFZ picking with instant listening is in the yt2midi UI.
+  **2026-12-11** (owner: "the guitar is still extremely bad", deep research on every instrument; report
+  `docs/superpowers/reports/Multitrack separation and transcription.md`, local): separator htdemucs_6s → BS-Roformer SW
+  (synthetic truth F1 0.47 → 0.73 band, 0.70 → 0.83 piano; phantom instruments and bends in classical gone); darbuka
+  ghost hits gated on percussive share (drum onset F 0.89 → 0.99); guitar / bass bend jitter flattened (bends halved);
+  "other" line identified on its own harmonics; beats between frames + mid-bar starts padded (no squeezed pickup).
+  Eval baseline = v31 (SW stems). Waiting on the owner: Strada's "other" line now tagged accordion (listen:
+  `~/yt2midi-scratch/listen`), Aria-AMT piano model install, MuScriptor weights (gated, needs the owner's login).
 
 ## 2. Open engineering threads (from the wiki)
 - ✅ **Use-after-free: stop callbacks outlive their player** — fixed 2026-11-24 (owner signed off; liveness token +

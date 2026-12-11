@@ -26,7 +26,13 @@ void MainComponent::triggersInit()
             && StageAlert::current() == nullptr;
     };
     triggers.textFieldHasFocus = [] { return dynamic_cast<juce::TextEditor*> (juce::Component::getCurrentlyFocusedComponent()) != nullptr; };
-    triggers.fire = [this] (TriggerAction action) { if (stagePanel != nullptr) stagePanel->trigger (action); };
+    triggers.fire = [this] (TriggerAction action)
+    {
+        if (const auto part = TriggerActions::voicePartToMute (action); part.has_value())
+            toggleVoiceMute (*part);   // no panel button: the voice track's MUTE
+        else if (stagePanel != nullptr)
+            stagePanel->trigger (action);
+    };
     triggers.applyNoteTable = [this] (const TriggerBindings::NoteTable& table) { midiHandler.setTriggerNotes (table); };
 
     if (propertiesFile != nullptr)

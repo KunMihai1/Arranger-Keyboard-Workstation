@@ -48,7 +48,7 @@ bool TriggerController::isTriggerKey (const juce::KeyPress& key) const
 void TriggerController::pianoTrigger (int actionIndex)
 {
     constexpr int firstAction = static_cast<int> (TriggerAction::intro1);
-    constexpr int lastAction  = static_cast<int> (TriggerAction::recorder);
+    constexpr int lastAction  = static_cast<int> (TriggerActions::lastAction);
     if (! mayFire() || actionIndex < firstAction || actionIndex > lastAction)
         return;
     if (fire)

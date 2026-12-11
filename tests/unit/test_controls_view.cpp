@@ -112,6 +112,9 @@ public:
             expectEquals (layout.bottomRow.getBottom(), boardContentHeight);
             expectEquals (layout.bottomRow.getHeight(), bottomRowHeight);
             expect (layout.rowFor (TriggerAction::recorder).box.getBottom() < layout.bottomRow.getY());
+            // The transport column holds 10 rows since the voice MUTEs: its last keycap and note box stay above the hint row.
+            expect (layout.rowFor (TriggerAction::muteBacking).keycapColumn.getBottom() <= layout.bottomRow.getY());
+            expect (layout.rowFor (TriggerAction::muteBacking).noteColumn.getBottom() <= layout.bottomRow.getY());
             expect (layout.rowFor (TriggerAction::fill1).box.getX() == layout.columns[secondColumn].getX());
         }
 

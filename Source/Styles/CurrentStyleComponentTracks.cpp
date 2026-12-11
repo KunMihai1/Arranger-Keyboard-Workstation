@@ -63,6 +63,7 @@ void CurrentStyleComponent::removingTrack(const juce::Uuid& uuid)
             track->setTypeOfTrack(StyleTrackJsonKeys::emptySlot);
         }
     }
+    refreshVoiceSong();
 }
 
 void CurrentStyleComponent::removingTracks(const std::vector<juce::Uuid>& uuids)
@@ -81,6 +82,7 @@ void CurrentStyleComponent::removingTracks(const std::vector<juce::Uuid>& uuids)
             }
         }
     }
+    refreshVoiceSong();
 }
 
 void CurrentStyleComponent::renamingTrack(const juce::Uuid& uuid, const juce::String& newName)
@@ -398,6 +400,7 @@ juce::DynamicObject* CurrentStyleComponent::getJson() const
     }
 
     styleObj->setProperty(AllStylesJsonKeys::tracks, tracksArray);
+    styleVoice.getSettings().writeTo(*styleObj);
 
     return styleObj;
 }
@@ -415,6 +418,7 @@ void CurrentStyleComponent::loadJson(const juce::var& styleVar)
     updateName(obj->getProperty(AllStylesJsonKeys::name).toString());
     setTempo(static_cast<double>(obj->getProperty(AllStylesJsonKeys::bpm)));
     setStyleID(obj->getProperty(AllStylesJsonKeys::styleId).toString());
+    const auto voiceSettings = StyleVoiceSettings::readFrom(*obj);   // applied with the strips' song (openVoice)
 
     // Restore the remembered section configuration: selected (primed), not auto-playing.
     // Silent + graceful if the .style was since deleted/renamed (falls back to live tracks).
@@ -447,7 +451,10 @@ void CurrentStyleComponent::loadJson(const juce::var& styleVar)
     auto tracksVar = obj->getProperty(AllStylesJsonKeys::tracks);
 
     if (!tracksVar.isArray())
+    {
+        openVoice(voiceSettings);
         return;
+    }
 
     auto* tracksArray = tracksVar.getArray();
 
@@ -477,4 +484,5 @@ void CurrentStyleComponent::loadJson(const juce::var& styleVar)
         allTracks[trackIndex]->setInstrumentNumber(instrumentNumber);
         allTracks[trackIndex]->setUUID(uuid);
     }
+    openVoice(voiceSettings);   // with the song of the strips just loaded
 }

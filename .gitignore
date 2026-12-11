@@ -41,6 +41,7 @@ Doxyfile
 /latex
 /modules/*
 !/modules/SFZero/
+!/modules/signalsmith_stretch/
 test-results.txt
 *.log
 .superpowers/

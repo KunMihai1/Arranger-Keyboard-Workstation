@@ -10,4 +10,19 @@
       </ClCompile>
     </ItemGroup>
   </Target>
+
+  <!-- The voice track's time stretcher (Source/Audio/VoiceStretcher.cpp, Signalsmith Stretch) is optimised in Debug
+       too: unoptimised it took 31 % of a 512-sample block on average and its 99th-percentile blocks went over the
+       budget; optimised 3 % (harness, docs/superpowers/specs/2026-12-11-voice-track-design.md section 6). /RTC1
+       cannot be combined with optimisation. The file includes no JUCE header and skips the precompiled header
+       (skipPCH in both .jucer files), so its options do not clash with the PCH's. -->
+  <Target Name="OptimiseVoiceStretcher" BeforeTargets="ClCompile">
+    <ItemGroup>
+      <ClCompile Condition="'%(Filename)' == 'VoiceStretcher' and '$(Configuration)' == 'Debug'">
+        <Optimization>MaxSpeed</Optimization>
+        <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+        <SupportJustMyCode>false</SupportJustMyCode>
+      </ClCompile>
+    </ItemGroup>
+  </Target>
 </Project>

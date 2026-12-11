@@ -21,6 +21,10 @@ namespace TriggerBindingsTestValues
     const juce::String missingPcKeyIsDefault   = "a PC key never saved loads as its default";
     const juce::String pianoPerKeyboard        = "piano notes are saved per keyboard and load only for that keyboard";
     const juce::String resetRestoresDefaults   = "reset restores the PC defaults";
+    const juce::String voiceMutes              = "MUTE LEAD / MUTE BACKING: transport actions, saved as muteLead / muteBacking, no default key, each toggles its part";
+    const juce::String muteLeadId              = "muteLead";
+    const juce::String muteBackingId           = "muteBacking";
+    constexpr int previousLastAction = 31;   // recorder: the actions before the voice track keep their indices
 
     const juce::String firstKeyboardVid  = "0499";
     const juce::String firstKeyboardPid  = "1622";
@@ -33,7 +37,7 @@ namespace TriggerBindingsTestValues
     constexpr int noNote         = TriggerBindings::noNote;
     constexpr int noAction       = TriggerBindings::noAction;
     constexpr int midiNoteCount  = TriggerBindings::midiNoteCount;
-    constexpr int expectedActionCount = 32;
+    constexpr int expectedActionCount = 34;
     constexpr int boundNoteCount = 2;
 
 
@@ -96,6 +100,23 @@ public:
             expect (! bindings.pcKey (TriggerAction::tempoUp).isValid());
             for (const auto& entry : TriggerActions::all())
                 expectEquals (bindings.pianoNote (entry.action), noNote);
+        }
+
+        beginTest (voiceMutes);
+        {
+            expect (TriggerActions::fromId (muteLeadId) == TriggerAction::muteLead);
+            expect (TriggerActions::fromId (muteBackingId) == TriggerAction::muteBacking);
+            expect (TriggerActions::info (TriggerAction::muteLead).group == TriggerGroup::transport);
+            expect (TriggerActions::info (TriggerAction::muteBacking).group == TriggerGroup::transport);
+            expectEquals (static_cast<int> (TriggerAction::recorder), previousLastAction);
+            const TriggerBindings bindings;
+            expect (! bindings.pcKey (TriggerAction::muteLead).isValid());
+            expect (! bindings.pcKey (TriggerAction::muteBacking).isValid());
+            expect (TriggerActions::voicePartToMute (TriggerAction::muteLead) == VoicePart::lead);
+            expect (TriggerActions::voicePartToMute (TriggerAction::muteBacking) == VoicePart::backing);
+            for (const auto& entry : TriggerActions::all())
+                if (entry.action != TriggerAction::muteLead && entry.action != TriggerAction::muteBacking)
+                    expect (! TriggerActions::voicePartToMute (entry.action).has_value());
         }
 
         beginTest (defaultsAvoidNoteKeys);

@@ -45,6 +45,7 @@ See [[decisions/_index|Decisions Index]]. Architecture Decision Records (ADRs).
 - [[ADR-001 Pure Schedulers and Parallel Engine]]
 - [[ADR-002 Defer MainComponent Display Refactor]] — MainComponent/Display flagged as large integration files; refactor deferred, DI preferred over event bus if it happens (partly superseded by 003)
 - [[ADR-003 800-Line File Cap Split By Responsibility]] — hard 800-line cap per file, enforced in CI; big classes split verbatim into extra translation units
+- [[ADR-004 Song Timing Fixed Or Song]] — per-style Fixed / Song tempo mode; MIDI and the voice track share one song clock
 
 ## Dependencies — `wiki/dependencies/`
 See [[dependencies/_index|Dependencies Index]]. External libraries, versions, risk.

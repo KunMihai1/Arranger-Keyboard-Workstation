@@ -17,6 +17,8 @@
 #include "SubjectInterface.h"
 #include "StyleSection.h"
 #include "TempoClock.h"
+#include "SongTimeline.h"
+#include "SongClockShare.h"
 
 namespace TrackPlayback
 {
@@ -103,6 +105,12 @@ public:
     /** @brief Starts playback from the beginning or current elapsed time. */
     void start();
 
+    /** The song the tracks given to the next start() belong to, and how they play it (spec 2026-12-11-voice-track):
+        the beat bar and the song clock follow it. Set before start(); message thread. */
+    void setSongTimeline (const SongTimeline& timeline);
+    /** Where the player publishes its position on the song for the audio thread (the voice track). */
+    void setSongClock (std::shared_ptr<SongClockShare> share);
+
     /**
      * @brief Updates playback settings (volume, instrument) for a specific channel.
      * @param channel MIDI channel to update.
@@ -164,6 +172,8 @@ private:
     std::vector<TrackPlaybackData> tracks;                     /**< Playback state for each track */
     std::vector<int> eventIndices;                              /**< Event indices for each track */
     TempoClock clock;                                           /**< Position in the sequences' seconds, at the live tempo */
+    SongTimeline songTimeline;                                  /**< Set before start(); read by the timer thread */
+    std::shared_ptr<SongClockShare> songClock;                  /**< std::atomic_load / store: set from the message thread */
     double lastTickSeconds {};                                  /**< Wall-clock time of the previous tick */
     int timeSignatureDenominator = defaultBeatUnit;                         /**< Time signature denominator */
     int timeSignatureNumerator = defaultBeatsPerBar;                           /**< Time signature numerator */

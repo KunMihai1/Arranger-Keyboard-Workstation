@@ -65,6 +65,8 @@ bool CurrentStyleComponent::startPlaying()
         return true;
     }
 
+    refreshVoiceSong();   // a strip may hold another song now (Song mode then takes its tempo)
+
     // The sequences were built when the style loaded (or the tempo changed); an instrument chosen on a strip since
     // then must be what plays, so rebuild them as loading does.
     applyBPMchangeBeforePlayback(currentTempo, true);
@@ -114,6 +116,7 @@ bool CurrentStyleComponent::startPlaying()
         return true;
     }
 
+    prepareSongTiming(selectedTracks);
     trackPlayer->setTracks(selectedTracks);
     trackPlayer->syncPlaybackSettings();
     trackPlayer->start();
@@ -291,7 +294,12 @@ CurrentStyleComponent::CurrentStyleComponent(const juce::String& name, std::unor
         {
             requestingSlot = trackIndex + firstSlotNumber;
             if (onRequestTrackSelectionFromTrack)
-                onRequestTrackSelectionFromTrack(trackChosenCallback);
+                onRequestTrackSelectionFromTrack([safeThis = selfPointer, trackChosenCallback](const ChosenTrack& chosen)
+                {
+                    trackChosenCallback(chosen);
+                    if (safeThis != nullptr)
+                        safeThis->refreshVoiceSong();   // the first strip may hold another song now
+                });
 
 
 
@@ -348,6 +356,7 @@ CurrentStyleComponent::CurrentStyleComponent(const juce::String& name, std::unor
     addChildComponent(tempoSlider);
 
     trackPlayer->addSubjectTrackPlayerModifyListener(this);
+    voiceInit();
 }
 
 void CurrentStyleComponent::stopPlaying(bool shouldModify)

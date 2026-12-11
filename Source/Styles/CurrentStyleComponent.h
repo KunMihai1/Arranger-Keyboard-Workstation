@@ -9,6 +9,7 @@
 #include "TrackPlayerListener.h"
 #include "StyleSection.h"
 #include "CustomBeatBar.h"
+#include "StyleVoice.h"
 
 class TableContainer;
 
@@ -353,7 +354,39 @@ public:
 
     void handleBreakCurrentStyle(const juce::String& name, const std::unordered_map<juce::String, StyleSection>& section);
 
+    // --- Voice track and song timing (spec 2026-12-11-voice-track; CurrentStyleComponentVoice.cpp) ---
+    /** The voice files to load changed (style opened, strips changed): the host asks the audio engine. */
+    std::function<void()> onVoiceFilesChanged;
+    /** A voice part's level changed (fader x MUTE, 0..1). */
+    std::function<void(VoicePart part, float gain)> onVoiceGainChanged;
+    juce::File voiceFileToLoad (VoicePart part) const;
+    float voiceGain (VoicePart part) const;
+    /** The audio engine finished loading a part's file (or could not read it: the panel says so). */
+    void voiceLoadFinished (VoicePart part, const juce::File& file, bool loaded);
+    /** MUTE (an assignable trigger): returns the new state. */
+    bool toggleVoiceMute (VoicePart part);
+    TempoMode getTempoMode() const;
+    /** The audio engine's song clock: classic playback publishes its position there. */
+    void setSongClock (std::shared_ptr<SongClockShare> share);
+
 private:
+    /** Wires the style voice's callbacks (constructor). */
+    void voiceInit();
+    /** A style is being opened (loadJson): its voice settings and song together; an automatic style whose song has a
+        voice settles into Song at the song's reference tempo, otherwise the saved tempo stays. */
+    void openVoice (const StyleVoiceSettings& settings);
+    /** The strips changed: the song is the first filled strip's MIDI file. A new song in Song mode (or an automatic
+        style settling into it) takes the song's reference tempo - at once when stopped, at the next Start while
+        playing (the playing song keeps its speed). No song: the tempo stays. */
+    void refreshVoiceSong();
+    /** The song's reference tempo on the knob's range. */
+    double referenceTempo() const;
+    juce::File firstFilledSongFile() const;
+    /** Classic Start: the copies handed to the player move onto the song's timeline (Song mode), and the player gets
+        the timeline. */
+    void prepareSongTiming (std::vector<TrackEntry>& tracksToPlay);
+    void reportMissingVoices();
+
     //==============================================================================
     /** @brief Handles mouse clicks for selecting tracks. */
     void mouseDown(const juce::MouseEvent& ev) override;
@@ -439,6 +472,8 @@ private:
         thread, where making a new SafePointer is not thread-safe. */
     juce::Component::SafePointer<CurrentStyleComponent> selfPointer { this };
     BeatBar customBeatBar;                                  ///< Visual component displaying beat progression.
+    StyleVoice styleVoice;                                  ///< The voice track and song timing of the open style.
+    bool referenceTempoPending = false;                     ///< The song changed while playing: Start takes its tempo.
 
     std::weak_ptr<std::unordered_map<juce::String, std::unordered_map<juce::String,StyleSection>>> styleSectionsMap;
 };

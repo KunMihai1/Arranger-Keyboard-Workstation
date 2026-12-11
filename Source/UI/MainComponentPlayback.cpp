@@ -37,6 +37,8 @@ namespace
         const juce::String savedTo           = "Recording saved to:\n";
         const juce::String playFromFileTitle = "Play from file";
         const juce::String playFailedTitle   = "Play Failed";
+        const juce::String voiceMuted        = " muted";
+        const juce::String voiceOn           = " on";
     }
 
     constexpr int maskBit            = 1;    // bit n of the channel mask is channel n + 1
@@ -98,7 +100,13 @@ void MainComponent::ensureAudioHandlerReady()
 
             showStageMessage(msg);
         };
+        audioHandler->onVoiceLoaded = [this](VoicePart part, const juce::File& file, bool loaded) {
+            if (display != nullptr)
+                display->voiceLoadFinished(part, file, loaded);
+        };
     }
+    if (display != nullptr)
+        display->setSongClock(audioHandler->getSongClock());
     if (display != nullptr)
         display->setMidiInjectCallback([this](const juce::MidiMessage& msg) {
             midiHandler.injectMidiMessage(msg);
@@ -119,6 +127,26 @@ void MainComponent::loadSfzForCurrentStyle(const juce::String& overrideStyleId)
     for (const auto& track : display->getTrackChannelInstruments())   // drum strips: the style's kit on channel 10
         audioHandler->loadSfz(sfzManager.getSfzForStrip(styleId, track.channel, track.instrument), track.channel);
     refreshDrumKitCaption(styleId);
+    loadVoicesForCurrentStyle();
+}
+
+void MainComponent::loadVoicesForCurrentStyle()
+{
+    if (audioHandler == nullptr || display == nullptr)
+        return;
+    for (const auto part : VoiceParts::all)
+    {
+        audioHandler->loadVoice(part, display->voiceFileToLoad(part));
+        audioHandler->setVoiceGain(part, display->voiceGain(part));
+    }
+}
+
+void MainComponent::toggleVoiceMute(VoicePart part)
+{
+    if (display == nullptr || ! display->hasOpenStyle())
+        return;
+    const bool muted = display->toggleVoiceMute(part);
+    showStageMessage(VoiceParts::label(part) + (muted ? Text::voiceMuted : Text::voiceOn));
 }
 
 void MainComponent::refreshDrumKitCaption(const juce::String& overrideStyleId)

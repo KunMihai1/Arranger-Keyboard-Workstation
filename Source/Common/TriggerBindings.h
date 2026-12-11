@@ -4,6 +4,7 @@
 #include <array>
 #include <optional>
 #include <vector>
+#include "VoicePart.h"
 
 /*  Assignable triggers (spec 2026-12-01-assignable-triggers-design): every panel action can be fired by a PC key or a
     piano key. This file is the pure model - which key / note belongs to which action, the shipped PC defaults and how
@@ -15,7 +16,8 @@ enum class TriggerAction
     intro1, intro2, intro3, var1, var2, var3, var4,
     fill1, fill2, fill3, fill4, breakSection, end1, end2, end3,
     startStop, start, stop, syncStart, autoFill, rec, tempoDown, tempoUp,
-    partLeft, partRight, home, styles, voices, effects, settings, chords, recorder
+    partLeft, partRight, home, styles, voices, effects, settings, chords, recorder,
+    muteLead, muteBacking   // the voice track's MUTEs (spec 2026-12-11-voice-track); new actions go last: piano notes are saved by index
 };
 
 /** The Controls page's four columns (board StageControls). */
@@ -35,6 +37,10 @@ namespace TriggerActions
     const std::vector<TriggerActionInfo>& all();
     const TriggerActionInfo& info (TriggerAction action);
     std::optional<TriggerAction> fromId (const juce::String& id);
+    /** The voice part a MUTE action toggles; none for every other action. */
+    std::optional<VoicePart> voicePartToMute (TriggerAction action);
+    /** The last action: TriggerController checks a piano note's action index against it. */
+    constexpr TriggerAction lastAction = TriggerAction::muteBacking;
 }
 
 class TriggerBindings
@@ -81,7 +87,7 @@ public:
 
 private:
     static constexpr size_t indexPastLast = 1;
-    static constexpr size_t actionCount   = static_cast<size_t> (TriggerAction::recorder) + indexPastLast;
+    static constexpr size_t actionCount   = static_cast<size_t> (TriggerActions::lastAction) + indexPastLast;
 
     std::array<juce::KeyPress, actionCount> pcKeys;
     std::array<int, actionCount> pianoNotes;

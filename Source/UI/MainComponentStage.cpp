@@ -147,6 +147,9 @@ void MainComponent::stagePagesInit()
         if (MIDIDevice.isOpenAudioOUT())
             loadSfzForCurrentStyle();
     };
+    // The voice track: the open style's files and levels go to the audio engine (it ignores them with external MIDI).
+    display->onVoiceFilesChanged = [this] { if (MIDIDevice.isOpenAudioOUT()) loadVoicesForCurrentStyle(); };
+    display->onVoiceGainChanged = [this] (VoicePart part, float gain) { if (audioHandler != nullptr) audioHandler->setVoiceGain (part, gain); };
     // A drum strip's button: the open style's kit (channel 10) from the SFZ library, or none.
     display->getDrumKitChoices = [this]
     {

@@ -444,6 +444,7 @@ void AudioHandler::timerCallback()
 {
     reportChannelsWithoutSfz();
     releaseRetiredSounds();
+    releaseRetiredVoices();
 }
 
 void AudioHandler::reportChannelsWithoutSfz()
@@ -482,6 +483,10 @@ void AudioHandler::audioDeviceAboutToStart (juce::AudioIODevice* device)
         sfzSynths[channelIndex].setCurrentPlaybackSampleRate(currentSampleRate);
         channelDSP[channelIndex].prepare(currentSampleRate, bufferSize);
     }
+
+    for (auto& voice : voiceTracks)
+        voice.prepare(currentSampleRate, bufferSize);
+    reloadVoicesForRate();   // the voices were decoded for the device's rate: a new rate decodes them again
 }
 
 void AudioHandler::audioDeviceStopped()
@@ -573,6 +578,12 @@ void AudioHandler::audioDeviceIOCallbackWithContext (const float* const* inputCh
             mainBuffer.addFrom(leftChannel, bufferStart, tempBuffer, leftChannel, bufferStart, numSamples, gain);
         }
     }
+
+    // The voice track, locked to classic playback's song clock (read once for the block, no lock).
+    songClock->tryRead(lastSongClock);   // a torn read keeps the last good one
+    const double now = SongClockShare::nowSeconds();
+    for (auto& voice : voiceTracks)
+        voice.render(outputChannelData, numOutputChannels, numSamples, lastSongClock, now);
 }
 
 namespace

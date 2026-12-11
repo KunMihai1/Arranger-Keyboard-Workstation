@@ -117,6 +117,18 @@ namespace AllStylesJsonKeys
     inline const juce::String styleId        = "StyleID";
     inline const juce::String arrangerConfig = "arrangerConfig";
     inline const juce::String tracks         = "tracks";
+
+    // Voice track (spec 2026-12-11-voice-track). A style without them: automatic tempo mode, each part's file
+    // found beside the song, full volume, not muted.
+    inline const juce::String tempoMode          = "tempoMode";        // "fixed" / "song"; absent = automatic
+    inline const juce::String tempoModeFixed     = "fixed";
+    inline const juce::String tempoModeSong      = "song";
+    inline const juce::String voiceLeadFile      = "voiceLeadFile";    // empty = the file beside the song
+    inline const juce::String voiceLeadVolume    = "voiceLeadVolume";  // 0-127, as the track faders
+    inline const juce::String voiceLeadMuted     = "voiceLeadMuted";
+    inline const juce::String voiceBackingFile   = "voiceBackingFile";
+    inline const juce::String voiceBackingVolume = "voiceBackingVolume";
+    inline const juce::String voiceBackingMuted  = "voiceBackingMuted";
 }
 
 // The built-in style; per-style settings are stored under this name.

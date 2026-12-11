@@ -1,0 +1,9 @@
+Signalsmith Stretch (MIT, LICENSE.txt), vendored for the voice track (pitch-kept tempo changes).
+
+signalsmith-stretch.h          https://github.com/Signalsmith-Audio/signalsmith-stretch
+                               commit 88061fd4eda56a2353c5d65c74aa3f4ccf76f9da (version 1.3.2)
+signalsmith-linear/fft.h,      https://github.com/Signalsmith-Audio/linear (MIT, signalsmith-linear/LICENSE.txt)
+signalsmith-linear/stft.h      commit 7bb1c8f36794d6980080ce817c91f8da8fe56a66
+
+Copied unchanged. Only the headers the stretcher includes are here; Linear's platform/ back-ends are used only
+with SIGNALSMITH_USE_* defines, which this project does not set. Included by Source/Audio/VoiceStretcher.cpp only.
