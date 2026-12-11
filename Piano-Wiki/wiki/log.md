@@ -2,7 +2,7 @@
 type: meta
 title: "Operations Log"
 created: 2026-06-06
-updated: 2026-12-04
+updated: 2026-12-11
 tags:
   - meta
   - log
@@ -12,6 +12,33 @@ status: evergreen
 # Operations Log
 
 Append-only. Newest entries at the TOP. Never edit past entries.
+
+## 2026-12-11 — Voice track built, uncommitted (`feat/voice-track`)
+- Owner signed off the spec (`docs/superpowers/specs/2026-12-11-voice-track-design.md`, §9 now decisions): two parts
+  LEAD / BACKING, per-style tempo mode Fixed / Song (automatic: Song when the song has a voice), VOICE section on the
+  Style page after a board review, internal engine + classic / solo only, MUTE triggers, Signalsmith Stretch vendored.
+- Harness first (scratchpad): Signalsmith 0 allocations in `process` / `outputSeek` / `reset` after a warm-up; ratio 1
+  nulls at −124 dB; latency 60 ms in + 60/90 ms out; 512-sample block at 48 kHz p99 0.38 ms Release (split on),
+  6.9 ms plain Debug (p99 over budget at 128), 0.58 ms with the one unit `/O2` in Debug → `VoiceStretcher.cpp`
+  optimised in Debug via `Directory.Build.targets` + `skipPCH`.
+- Built: `SongTempoMap`, `SongTimeline`, `SongClockShare` ([[ADR-004 Song Timing Fixed Or Song]], [[Track Playback]]);
+  `VoiceAudio`, `VoiceStretcher`, `VoiceSync`, `VoiceTrack`, `VoiceFileLocator`, `AudioHandlerVoice.cpp`
+  ([[Audio & SFZ Playback]]); `StyleVoiceSettings` / `StyleVoice` + `CurrentStyleComponentVoice.cpp`, `DisplayVoice.cpp`;
+  trigger actions `muteLead` / `muteBacking` appended last ([[Assignable Triggers Flow]]). Changed from the draft:
+  VoiceSync nudge 5 % at 2 / s (0.5 % could not win back the 22 ms a +25 % tempo change leaves, stretcher latency).
+- A first test run hit a modal "vector subscript out of range": my pitch test read past its rendered samples (whole
+  blocks). Fixed, with two other test-only bugs (whole-µs tempos, block-end time). Runs now go through a watchdog.
+- Opus review, each claim checked in the code: fixed (with a failing test first where testable) — the song clock kept
+  "playing" when the open style was removed mid-play (voice played on alone); 2.3 ms decode offset (windowed sinc's
+  100-sample latency); Song mode jumped to 120 BPM on emptied strips and changed speed mid-play on a song change (now
+  waits for Start); old-rate audio kept after a device rate change; a restart while heard clicked (now fades out, then
+  seeks); a torn clock read after 8 tries was used (`tryRead`, last good reading kept); a repeated load request left
+  the state on "loading"; a style switch decoded the old song's voice once (`StyleVoice::open`); two nits. Not done:
+  downsampling without a lower cutoff (48 → 44.1 kHz files only), reloading a file rewritten on disk, a seek during a
+  stall still restarts the stretcher (faded).
+- Unit 6878 / arranger 770 / integration 130 (+7 skipped), 0 failures; names check clean; no file over 800 lines.
+- Board for the owner: `docs/superpowers/specs/assets/2026-12-11-voice-track/StyleVoice.png` / `StyleVoiceStates.png`.
+  Manual test plan: `docs/superpowers/test-plans/2026-12-11-voice-track.md`. Not built: the strips' UI (owner first).
 
 ## 2026-12-11 — Missing SFZ file in red merged (PR #103)
 - `feat/sfz-missing-red` finished: rebuilt, unit 6542 / arranger 770 / integration 130 (+7 skipped), all 0 failures;

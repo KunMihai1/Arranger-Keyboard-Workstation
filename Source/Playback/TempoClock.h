@@ -37,6 +37,9 @@ public:
 
     double positionSeconds() const { return position; }
 
+    /** The tempo the sequences were scaled for (the one set at the last restart). */
+    double startTempo() const { return sequenceTempo; }
+
     /** Beats played so far, counted in the sequences' own beats. */
     double beats() const { return position * sequenceTempo / secondsPerMinute; }
 

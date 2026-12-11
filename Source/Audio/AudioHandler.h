@@ -14,6 +14,9 @@
 #include "FractionalDelayLine.h"
 #include "BbdChorus.h"
 #include "SoundRetirement.h"
+#include "VoiceTrack.h"
+#include "Common/VoicePart.h"
+#include <array>
 
 #include <JuceHeader.h>
 #include "MidiHandler.h"
@@ -253,6 +256,19 @@ public:
     void releaseRetiredSounds();
     int retiredSoundCount() const;
 
+    // Voice track (spec 2026-12-11-voice-track). Message thread.
+    /** Decodes the part's file on a loader thread and plays it from then on; an empty File plays nothing. The same
+        file at the same device rate is not loaded again. */
+    void loadVoice (VoicePart part, const juce::File& file);
+    /** Fader x MUTE, 0..1. */
+    void setVoiceGain (VoicePart part, float gain);
+    /** A part's load finished (loaded = false: the file could not be read). */
+    std::function<void(VoicePart part, const juce::File& file, bool loaded)> onVoiceLoaded;
+    /** Where classic playback publishes its position on the song (read here by the audio thread). */
+    std::shared_ptr<SongClockShare> getSongClock() const { return songClock; }
+    /** Frees the voice audio the audio thread replaced (the timer calls it). */
+    void releaseRetiredVoices();
+
 private:
     std::atomic<int>  pendingLoads      {};
     std::atomic<int>  noSfzChannelMask  {};   // set on the audio thread, reported by timerCallback on the message thread
@@ -286,6 +302,16 @@ private:
     SoundRetirement retiredSounds;
     juce::CriticalSection sfzSwapLocks[DspConstants::midiChannelCount];   // one swap per channel at a time (the pool runs
                                                                           // loads in parallel); never taken by the audio thread
+
+    std::array<VoiceTrack, VoiceParts::count> voiceTracks;
+    std::shared_ptr<SongClockShare> songClock = std::make_shared<SongClockShare>();   // never reassigned
+    SongClockSnapshot lastSongClock;                                                    // the audio thread's last good reading
+    std::array<juce::File, VoiceParts::count> requestedVoiceFiles;     // message thread only
+    std::array<double, VoiceParts::count>     requestedVoiceRates {};
+    std::array<int, VoiceParts::count>        voiceRequests {};           // a load posted for an older request is dropped
+    enum class VoiceLoadResult { pending, loaded, unreadable };
+    std::array<VoiceLoadResult, VoiceParts::count> voiceLoadResults { VoiceLoadResult::pending, VoiceLoadResult::pending };
+    void reloadVoicesForRate();
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioHandler)
 };

@@ -11,7 +11,7 @@ used_by:
   - "[[Keyboard & Main UI]]"
   - "[[Arranger Engine]]"
 created: 2026-06-06
-updated: 2026-11-28
+updated: 2026-12-11
 tags:
   - module
   - playback
@@ -69,6 +69,20 @@ never called) is gone (2026-11-28). The `Track` components provide the editing U
 > `stop()` puts the tracks' channels back to rest (bend centre, CC64 off, CC11 full), never the hands' 1 / 16 (the
 > Effects page owns their expression). Known consequence: a file's own effect CCs (CC91 reverb, CC10 pan, CC93 …)
 > now reach its track channel's `ChannelDSP` and stay there after Stop.
+
+> [!key-insight] Song timing and the song clock (2026-12-11, `feat/voice-track`, [[ADR-004 Song Timing Fixed Or Song]])
+> A style plays its song **Fixed** (the straight grid, exactly as before) or **Song** (the recording's own timing from
+> the MIDI's tempo map). `SongTempoMap` (pure: beats ↔ recording seconds from every track's tempo events, 120 BPM
+> without, bar-smoothed variant) and `SongTimeline` (pure: `readingAt(clockBeats, liveTempo)` → song seconds / beat /
+> rate; `moveToSongTimeline`) live in `Source/Playback/`. The song = the first filled strip's MIDI file; `StyleVoice`
+> (`Source/Styles/`) holds the open style's mode, tempo map and voice parts, glued in
+> `CurrentStyleComponentVoice.cpp`. At classic Start (`prepareSongTiming`) Song mode moves the **copies** handed to the
+> player onto the song timeline (the library entry and the notes page keep the grid); the player gets the timeline,
+> reports `reading.beat` to the beat bar (Fixed: = `clock.beats()`, unchanged) and publishes song seconds, wall time
+> and rate to the shared `SongClockShare` (seqlock, `std::atomic_load` of the `shared_ptr`) on Start, every tick,
+> Stop and its destructor (a style removed mid-play) — the voice track reads it on the audio thread ([[Audio & SFZ Playback]]). A style with no `tempoMode` key is
+> automatic: Song once its song has a voice (tempo set to the song's average, whole BPM), else Fixed. A new song
+> while playing keeps the playing speed; the next Start takes its tempo. Emptied strips leave the tempo alone.
 
 > [!key-insight] Two engines coexist
 > `MultipleTrackPlayer` (classic) and `ArrangerEngine` (new) are independent. Output is re-routed when switching engines — see commit history on `arranger-engine-phase1`.

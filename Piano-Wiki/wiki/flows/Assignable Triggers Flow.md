@@ -2,7 +2,7 @@
 type: flow
 title: "Assignable Triggers Flow"
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-11
 tags:
   - flow
   - controls
@@ -50,6 +50,14 @@ piano key ─► MidiHandler::handleIncomingMidiMessage (MIDI thread, midiMutex 
 - PC keys, global: `Trigger.Pc.<id>` = `KeyPress::getTextDescription()`; empty = cleared on purpose; missing = default.
 - Piano keys, per keyboard: `Trigger.Piano.<VID>_<PID>.<id>` = note; loaded when Play opens the MIDI input. With the PC
   keyboard as input no note is a trigger (the piano boxes are dimmed).
+
+## Voice track MUTEs (2026-12-11, `feat/voice-track`)
+`muteLead` / `muteBacking` (labels "Mute lead" / "Mute backing", Transport column, no default key) are **appended
+last** to `TriggerAction` (`TriggerActions::lastAction`): piano notes are saved by action index, so no older index
+moves. They have no panel button: `MainComponent::triggersInit`'s `fire` sends them to `toggleVoiceMute` (via
+`TriggerActions::voicePartToMute`), which toggles the open style's part, saves it with the style and says "Lead voice
+muted" / "… on" on the panel screen. The Transport column now has 10 rows; its last keycap ends 1.5 px above the hint
+row at scale 1 (tight; flagged for the owner's board review).
 
 ## Not the same thing
 The per-style **playing range** start / end notes (Voices page) also start / stop playback silently

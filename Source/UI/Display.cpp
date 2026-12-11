@@ -181,6 +181,9 @@ void Display::showCurrentStyleTab(const juce::String& name)
 
         if (pendingMidiInjectCallback)
             currentStyleComponent->setMidiInjectCallback(pendingMidiInjectCallback);
+        currentStyleComponent->setSongClock(pendingSongClock);
+        currentStyleComponent->onVoiceFilesChanged = [this] { if (onVoiceFilesChanged) onVoiceFilesChanged(); };
+        currentStyleComponent->onVoiceGainChanged = [this](VoicePart part, float gain) { if (onVoiceGainChanged) onVoiceGainChanged(part, gain); };
 
         currentStyleComponent->setArrangerModeEnabled(arrangerModeEnabled);
         currentStyleComponent->setArrangerAutoFillEnabled(arrangerAutoFillEnabled);

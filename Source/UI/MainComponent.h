@@ -253,6 +253,10 @@ private:
     void disconnectCurrentOutput();
     void ensureAudioHandlerReady();
     void loadSfzForCurrentStyle(const juce::String& styleId = {});
+    /** The open style's voice parts and levels to the audio engine (spec 2026-12-11-voice-track). */
+    void loadVoicesForCurrentStyle();
+    /** MUTE LEAD / MUTE BACKING from an assignable trigger: toggles it and says so on the panel screen. */
+    void toggleVoiceMute(VoicePart part);
     /** The style's drum kit name on its drum strips; runs whether or not the SFZ engine is open. */
     void refreshDrumKitCaption(const juce::String& styleId = {});
     void applyCurrentStyleToOutput();

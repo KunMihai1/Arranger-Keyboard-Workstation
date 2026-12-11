@@ -37,6 +37,8 @@ namespace
         const juce::String settings = "settings";
         const juce::String chords = "chords";
         const juce::String recorder = "recorder";
+        const juce::String muteLead = "muteLead";
+        const juce::String muteBacking = "muteBacking";
     }
 
     namespace Labels
@@ -73,6 +75,8 @@ namespace
         const juce::String settings = "Settings";
         const juce::String chords = "Chords";
         const juce::String recorder = "Recorder";
+        const juce::String muteLead = "Mute lead";
+        const juce::String muteBacking = "Mute backing";
     }
 
     // Settings keys: "Trigger.Pc.<id>" (global), "Trigger.Piano.<keyboard>.<id>" (per keyboard).
@@ -132,6 +136,8 @@ namespace
             { Action::settings,  ActionIds::settings,  Labels::settings,  Group::partsPages },
             { Action::chords,    ActionIds::chords,    Labels::chords,    Group::partsPages },
             { Action::recorder,  ActionIds::recorder,  Labels::recorder,  Group::partsPages },
+            { Action::muteLead,    ActionIds::muteLead,    Labels::muteLead,    Group::transport },
+            { Action::muteBacking, ActionIds::muteBacking, Labels::muteBacking, Group::transport },
         };
         return table;
     }
@@ -184,6 +190,15 @@ namespace TriggerActions
         for (const auto& entry : actionTable())
             if (entry.id == id)
                 return entry.action;
+        return {};
+    }
+
+    std::optional<VoicePart> voicePartToMute (TriggerAction action)
+    {
+        if (action == TriggerAction::muteLead)
+            return VoicePart::lead;
+        if (action == TriggerAction::muteBacking)
+            return VoicePart::backing;
         return {};
     }
 }

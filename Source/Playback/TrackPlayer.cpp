@@ -111,6 +111,9 @@ void MultipleTrackPlayer::stop(bool shouldModify)
             });
     }
 
+    if (auto share = std::atomic_load (&songClock))
+        share->stop();   // the voice fades out with the notes
+
     for (int channel = lowestMidiChannel; channel <= highestMidiChannel; ++channel)
         send (juce::MidiMessage::allNotesOff (channel));
 
@@ -136,8 +139,13 @@ void MultipleTrackPlayer::stop(bool shouldModify)
 void MultipleTrackPlayer::start()
 {
 
-    lastTickSeconds = static_cast<double>(juce::Time::getHighResolutionTicks()) / static_cast<double>(juce::Time::getHighResolutionTicksPerSecond());
+    lastTickSeconds = SongClockShare::nowSeconds();
     clock.restart();   // the tracks were scaled for the tempo set now
+    if (auto share = std::atomic_load (&songClock))
+    {
+        const auto reading = songTimeline.readingAt (clock.beats(), clock.getTempo());
+        share->start (reading.songSeconds, lastTickSeconds, reading.rate);   // a new generation: the voice seeks here
+    }
 
     for (auto& track : tracks)
         track.nextEventIndex = {};
@@ -145,6 +153,16 @@ void MultipleTrackPlayer::start()
 
     trackPlayerModifyObjectsSubjects.notifyChangeStatesOfObjects();
     startTimer(timerIntervalMs);
+}
+
+void MultipleTrackPlayer::setSongTimeline (const SongTimeline& timeline)
+{
+    songTimeline = timeline;
+}
+
+void MultipleTrackPlayer::setSongClock (std::shared_ptr<SongClockShare> share)
+{
+    std::atomic_store (&songClock, std::move (share));
 }
 
 void MultipleTrackPlayer::updatePlaybackSettings(int channel, int newVolume, int newInstrument)
@@ -171,6 +189,8 @@ MultipleTrackPlayer::~MultipleTrackPlayer()
     // JUCE: a HighResolutionTimer must be stopped in the derived destructor; otherwise a tick can still run
     // (and post) while this player's members are being destroyed.
     stopTimer();
+    if (auto share = std::atomic_load (&songClock))
+        share->stop();   // a style removed while playing: the voice must not play on alone
 }
 
 int MultipleTrackPlayer::findNextEventIndex(const juce::MidiMessageSequence& seq, double currentTime)
@@ -269,19 +289,26 @@ void MultipleTrackPlayer::hiResTimerCallback()
         return;
     }
 
-    double now = juce::Time::getHighResolutionTicks() /
-        static_cast<double>(juce::Time::getHighResolutionTicksPerSecond());
+    double now = SongClockShare::nowSeconds();
     const double elapsed = clock.advance(now - lastTickSeconds);   // sequence seconds, at the live tempo
     lastTickSeconds = now;
 
-    const double beatsElapsed = clock.beats();
+    // The song's beat (Song mode: the recording's own beats) and where the voice must be.
+    const auto reading = songTimeline.readingAt (clock.beats(), clock.getTempo());
+    if (auto share = std::atomic_load (&songClock))
+        share->update (reading.songSeconds, now, reading.rate);
 
-    juce::MessageManager::callAsync([this, alive = std::weak_ptr<bool> (liveness), beatsElapsed, elapsed]
+    const double beatsElapsed = reading.beat;
+    // The notes page shows the grid sequence: in Song mode, the grid time of the song's beat.
+    const double gridElapsed = songTimeline.mode() == TempoMode::song ? reading.beat * TempoClock::secondsPerMinute / clock.startTempo()
+                                                                      : elapsed;
+
+    juce::MessageManager::callAsync([this, alive = std::weak_ptr<bool> (liveness), beatsElapsed, gridElapsed]
         {
             if (alive.expired()) return;
             if (onElapsedUpdate)
                 onElapsedUpdate(beatsElapsed);
-            trackPlayerSubjects.notifyMidPlay(elapsed);
+            trackPlayerSubjects.notifyMidPlay(gridElapsed);
         });
 
     for (auto& track : tracks)

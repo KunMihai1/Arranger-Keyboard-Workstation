@@ -5,6 +5,13 @@
   <MAINGROUP id="vwDzJM" name="Project Tests">
     <GROUP id="{0080393B-1406-4B96-0572-E3585FB0DAEC}" name="Tests">
       <GROUP id="{A1B2C3D4-1111-2222-3333-444455556666}" name="Unit">
+        <FILE id="c766e0" name="test_song_timing_playback.cpp" compile="1" resource="0" file="../tests/unit/test_song_timing_playback.cpp"/>
+        <FILE id="d365f9" name="test_voice_track.cpp" compile="1" resource="0" file="../tests/unit/test_voice_track.cpp"/>
+        <FILE id="9d9f90" name="test_style_voice.cpp" compile="1" resource="0" file="../tests/unit/test_style_voice.cpp"/>
+        <FILE id="766f6c" name="test_voice_file_locator.cpp" compile="1" resource="0" file="../tests/unit/test_voice_file_locator.cpp"/>
+        <FILE id="1c8c66" name="test_voice_sync.cpp" compile="1" resource="0" file="../tests/unit/test_voice_sync.cpp"/>
+        <FILE id="5b578f" name="test_song_timeline.cpp" compile="1" resource="0" file="../tests/unit/test_song_timeline.cpp"/>
+        <FILE id="7ffbd5" name="test_song_tempo_map.cpp" compile="1" resource="0" file="../tests/unit/test_song_tempo_map.cpp"/>
         <FILE id="stgPfT" name="test_stage_page_frame.cpp" compile="1" resource="0"
               file="../tests/unit/test_stage_page_frame.cpp"/>
         <FILE id="chBrwT" name="test_chord_browser.cpp" compile="1" resource="0"
@@ -457,6 +464,7 @@
     </GROUP>
     <GROUP id="{77180095-A5AE-9575-2B89-DCC21B51B797}" name="Source">
       <GROUP id="{8049D2A6-E1D0-07F8-2FCC-1E03FA9B8200}" name="UI">
+        <FILE id="4a5f91" name="DisplayVoice.cpp" compile="1" resource="0" file="../Source/UI/DisplayVoice.cpp"/>
         <GROUP id="{5A7E1C2B-3D4F-4E6A-9B8C-0D1E2F3A4B5C}" name="Stage">
           <FILE id="stgFnC" name="StageFonts.cpp" compile="1" resource="0"
                 file="../Source/UI/Stage/StageFonts.cpp"/>
@@ -631,6 +639,11 @@
               file="../Source/UI/SettingsWindow.cpp"/>
       </GROUP>
       <GROUP id="{D6BA8CED-DAAE-EC1B-B4D6-2D416B6732F8}" name="Styles">
+        <FILE id="64f5ed" name="CurrentStyleComponentVoice.cpp" compile="1" resource="0" file="../Source/Styles/CurrentStyleComponentVoice.cpp"/>
+        <FILE id="73c5da" name="StyleVoice.cpp" compile="1" resource="0" file="../Source/Styles/StyleVoice.cpp"/>
+        <FILE id="34e532" name="StyleVoice.h" compile="0" resource="0" file="../Source/Styles/StyleVoice.h"/>
+        <FILE id="cb785e" name="StyleVoiceSettings.cpp" compile="1" resource="0" file="../Source/Styles/StyleVoiceSettings.cpp"/>
+        <FILE id="c5ab3b" name="StyleVoiceSettings.h" compile="0" resource="0" file="../Source/Styles/StyleVoiceSettings.h"/>
         <FILE id="w5pNZR" name="SectionsComponent.cpp" compile="1" resource="0"
               file="../Source/Styles/SectionsComponent.cpp"/>
         <FILE id="WsgI1I" name="SectionGroupComponent.cpp" compile="1" resource="0"
@@ -662,6 +675,11 @@
               file="../Source/Styles/styleSettingsEntry.h"/>
       </GROUP>
       <GROUP id="{45DC58B9-9546-FF2B-682C-390F5BD846CD}" name="Playback">
+        <FILE id="385136" name="SongClockShare.h" compile="0" resource="0" file="../Source/Playback/SongClockShare.h"/>
+        <FILE id="661162" name="SongTimeline.cpp" compile="1" resource="0" file="../Source/Playback/SongTimeline.cpp"/>
+        <FILE id="cf0ca3" name="SongTimeline.h" compile="0" resource="0" file="../Source/Playback/SongTimeline.h"/>
+        <FILE id="7c9611" name="SongTempoMap.cpp" compile="1" resource="0" file="../Source/Playback/SongTempoMap.cpp"/>
+        <FILE id="d15d66" name="SongTempoMap.h" compile="0" resource="0" file="../Source/Playback/SongTempoMap.h"/>
         <FILE id="tlCmp2" name="TrackListComponent.h" compile="0" resource="0"
               file="../Source/Playback/TrackListComponent.h"/>
         <FILE id="hpLtHh" name="MidiNotesTableModel.cpp" compile="1" resource="0"
@@ -705,6 +723,7 @@
         <FILE id="splOhb" name="MidiDevice.cpp" compile="1" resource="0" file="../Source/Midi/MidiDevice.cpp"/>
       </GROUP>
       <GROUP id="{746EC635-C856-A053-E4DB-ACC95221A01C}" name="Common">
+        <FILE id="1720f9" name="VoicePart.h" compile="0" resource="0" file="../Source/Common/VoicePart.h"/>
         <FILE id="DspLsn" name="DisplayListener.h" compile="0" resource="0"
               file="../Source/Common/DisplayListener.h"/>
         <FILE id="VWVIRr" name="HelperFunctions.cpp" compile="1" resource="0"
@@ -759,6 +778,16 @@
               file="../Source/Backend/addDeviceWindow.h"/>
       </GROUP>
       <GROUP id="{C868CC58-753F-3A93-F3C4-A82217AD83AF}" name="Audio">
+        <FILE id="5e4126" name="AudioHandlerVoice.cpp" compile="1" resource="0" file="../Source/Audio/AudioHandlerVoice.cpp"/>
+        <FILE id="c6559c" name="VoiceTrack.cpp" compile="1" resource="0" file="../Source/Audio/VoiceTrack.cpp"/>
+        <FILE id="40ca65" name="VoiceTrack.h" compile="0" resource="0" file="../Source/Audio/VoiceTrack.h"/>
+        <FILE id="2ed4c5" name="VoiceStretcher.cpp" compile="1" resource="0" skipPCH="1" file="../Source/Audio/VoiceStretcher.cpp"/>
+        <FILE id="b08694" name="VoiceStretcher.h" compile="0" resource="0" file="../Source/Audio/VoiceStretcher.h"/>
+        <FILE id="9b9075" name="VoiceAudio.cpp" compile="1" resource="0" file="../Source/Audio/VoiceAudio.cpp"/>
+        <FILE id="89781a" name="VoiceAudio.h" compile="0" resource="0" file="../Source/Audio/VoiceAudio.h"/>
+        <FILE id="f00f7e" name="VoiceFileLocator.cpp" compile="1" resource="0" file="../Source/Audio/VoiceFileLocator.cpp"/>
+        <FILE id="819562" name="VoiceFileLocator.h" compile="0" resource="0" file="../Source/Audio/VoiceFileLocator.h"/>
+        <FILE id="1b0135" name="VoiceSync.h" compile="0" resource="0" file="../Source/Audio/VoiceSync.h"/>
         <FILE id="w1MPTi" name="SFZlibrary.cpp" compile="1" resource="0" file="../Source/Audio/SFZlibrary.cpp"/>
         <FILE id="audioH" name="AudioHandler.h" compile="0" resource="0" file="../Source/Audio/AudioHandler.h"/>
         <FILE id="mcSplC" name="MidiChannelSplitter.cpp" compile="1" resource="0"

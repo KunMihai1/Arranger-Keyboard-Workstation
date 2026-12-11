@@ -10,7 +10,7 @@ depends_on:
 used_by:
   - "[[Keyboard & Main UI]]"
 created: 2026-06-06
-updated: 2026-12-02
+updated: 2026-12-11
 tags:
   - module
   - audio
@@ -194,3 +194,21 @@ sfzero output → filter (CC74/71) → distortion (CC80) → chorus (CC93) → r
 > both engines agree. **CC80 (distortion), CC94 (delay), CC95 (random mod) diverge** — GM2 reads
 > 94 as celeste/detune and 95 as phaser, so those three knobs do something different, or nothing,
 > on external gear. See [[MIDI Handling]].
+
+> [!key-insight] The voice track: audio files locked to classic playback (2026-12-11, `feat/voice-track`)
+> Two parts, LEAD and BACKING (`vocals_lead.wav` / `vocals_backing.wav` beside the song's MIDI, `VoiceFileLocator`),
+> each a `VoiceTrack` owned by `AudioHandler`, rendered after the 16 channels. `AudioHandler::loadVoice`
+> (`AudioHandlerVoice.cpp`) decodes the whole file at the device rate on `sfzLoaders` (`VoiceAudio::decode`, windowed
+> sinc with its 100-sample latency removed; a request counter drops stale loads; a new device rate drops the old audio
+> in `prepare` and reloads); the message thread hands it over through one
+> atomic pointer and the replaced one comes back through a one-slot retirement the 250 ms timer frees
+> (`releaseRetiredVoices`). Per block the track reads `SongClockShare` (written by the track player, see
+> [[Track Playback]]; `tryRead`, a torn read keeps the last good one): a new Start generation → `outputSeek` to the
+> clock, after a fade-out when the voice is heard (no click on a restart); otherwise `VoiceSync` nudges the rate
+> (in sync ≤ 2 ms, up to ±5 % at 2 / s, seek past 80 ms) and `VoiceStretcher` (Signalsmith Stretch, MIT, vendored in
+> `modules/signalsmith_stretch/`) plays at that rate with the pitch kept; gain = fader × MUTE through a 10 ms linear
+> ramp, so Stop / MUTE never click. Harness (spec §6): 0 allocations in `outputSeek` / `process` / `reset` after one
+> warm-up, ratio 1 nulls at −124 dB (always through the stretcher), latency 60 ms in + 90 ms out with
+> `splitComputation`. Unoptimised Debug was 31 % of a 512 block with p99 over budget, so `VoiceStretcher.cpp` is
+> compiled `/O2` without `/RTC1` in Debug (`Directory.Build.targets`, `skipPCH` in both `.jucer`s; no JUCE header in
+> it): p99 0.58 ms per 512 block at 48 kHz. Arranger mode / external MIDI: no voice (v1). Memory ≈ 0.38 MB/s per part.
