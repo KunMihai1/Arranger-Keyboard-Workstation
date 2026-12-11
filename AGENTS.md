@@ -105,7 +105,7 @@ allowlist). **Full rule and idioms: `docs/names-not-values.md`.**
 ## Finishing work
 
 1. Build + both suites green; numbers quoted.
-2. **Independent review:** dispatch a reviewer agent (Claude: a Sonnet subagent) over the diff.
+2. **Independent review:** dispatch a reviewer agent (Claude: an Opus subagent) over the diff.
    The orchestrator then **verifies every claim** against the code before acting on it — a review
    finding is a hypothesis, not a fact. Fix the confirmed ones; note the rejected ones and why.
 3. Sync the wiki (procedure in `Piano-Wiki/CLAUDE.md`): affected pages, `log.md`, `hot.md`.

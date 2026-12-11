@@ -36,6 +36,7 @@ namespace VoicesPageTestValues
     const juce::String sfzRowDrumKit     = "an SFZ row says Drum kit when it is the style's kit, and counts it with instruments";
     const juce::String sfzRowMissing     = "an SFZ row whose file was moved or deleted says (file missing) after the name";
     const juce::String missingMark       = " (file missing)";
+    const juce::String redInk            = "a missing file's row is written in red, selected or not";
     const juce::String goneFileName      = "moved-away.sfz";
     const juce::String assignDrumKit     = "Assign's Drum kit button makes the SFZ the style's kit, says so, and is lit next time";
     const juce::String importDrumKitOnly = "Import lists a style that has only a drum kit, and imports the kit";
@@ -381,6 +382,14 @@ public:
             const auto gone = present.getFile().getSiblingFile (goneFileName);
             SFZLibraryEntry moved { entryId, sfzSuffix, gone.getFullPathName() };
             expectEquals (sfzRowName (moved), goneFileName + missingMark);
+
+            for (const bool selected : { false, true })
+            {
+                expect (sfzRowInk (here, selected) == StageLcd::textColour (selected));
+                const auto ink = sfzRowInk (moved, selected);
+                expect (ink == StageLcd::alertColour (selected));
+                expect (ink.getRed() > ink.getGreen() && ink.getRed() > ink.getBlue(), redInk);
+            }
         }
 
         beginTest (sfzRowDrumKit);

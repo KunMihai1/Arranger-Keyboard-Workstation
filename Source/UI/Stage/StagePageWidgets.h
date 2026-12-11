@@ -229,6 +229,12 @@ namespace StageLcd
     /** One .lcd-row: text left, an optional mark at the right; selected rows are inverted. */
     void paintRow (juce::Graphics& g, juce::Rectangle<int> row, float scale,
                    const juce::String& leftText, const juce::String& rightText, bool selected);
+    /** The same row with its text in `ink` (an alert row: alertColour). */
+    void paintRow (juce::Graphics& g, juce::Rectangle<int> row, float scale,
+                   const juce::String& leftText, const juce::String& rightText, bool selected, juce::Colour ink);
+
+    /** Text of a row in trouble (e.g. its file is gone): red, readable on the plain and the inverted row. */
+    juce::Colour alertColour (bool selected);
 
     juce::Colour textColour (bool selected);
     juce::Font rowFont (float scale);

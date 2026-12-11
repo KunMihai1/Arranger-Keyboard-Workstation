@@ -25,6 +25,8 @@ namespace SfzLibraryText
 /** A library row's name: the SFZ file's name, marked when the file was moved or deleted (the entry still assigns it,
     but nothing can load, owner 2026-12-02). */
 juce::String sfzRowName (const SFZLibraryEntry& entry);
+/** The row's text colour: red (StageLcd::alertColour) when its file was moved or deleted, else the LCD ink. */
+juce::Colour sfzRowInk (const SFZLibraryEntry& entry, bool selected);
 
 /** What an entry plays in a style: the General MIDI instrument it is assigned to, "Drum kit" when it is the style's
     kit, "N instruments" for several, nothing when it is not assigned there. */

@@ -105,6 +105,8 @@ namespace StagePalette
     static const juce::Colour lcd         { 0xffa7b394 };
     static const juce::Colour lcdInk      { 0xff1b2216 };
     static const juce::Colour lcdInputInk { 0xff3b4630 };   // .lcd-input: its text, a shade lighter than the lists'
+    static const juce::Colour lcdAlertInk { 0xff7a140e };   // a row in trouble (its file is gone): dark red on the LCD green, 4.9:1
+    static const juce::Colour lcdAlertLit { 0xffff7a5c };   // the same row selected: light red on the inverted (ink) row
 
     // --- Chord helper (PageChords) ---
     static const juce::Colour chordName     { 0xffe9e6de };

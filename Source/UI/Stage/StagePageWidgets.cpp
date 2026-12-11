@@ -572,14 +572,25 @@ namespace StageLcd
         return text;
     }
 
+    juce::Colour alertColour (bool selected)
+    {
+        return selected ? StagePalette::lcdAlertLit : StagePalette::lcdAlertInk;
+    }
+
     void paintRow (juce::Graphics& g, juce::Rectangle<int> row, float scale,
                    const juce::String& leftText, const juce::String& rightText, bool selected)
+    {
+        paintRow (g, row, scale, leftText, rightText, selected, textColour (selected));
+    }
+
+    void paintRow (juce::Graphics& g, juce::Rectangle<int> row, float scale,
+                   const juce::String& leftText, const juce::String& rightText, bool selected, juce::Colour ink)
     {
         g.setColour (selected ? StagePalette::lcdInk : StagePalette::lcd);
         g.fillRect (row);
 
         const auto text = row.toFloat().reduced (static_cast<float> (StageMetrics::lcdRowPaddingSide) * scale, float {});
-        g.setColour (textColour (selected));
+        g.setColour (ink);
         g.setFont (rowFont (scale));
         g.drawText (leftText, rowLeftTextArea (row, scale, rightText), juce::Justification::centredLeft, true);
         if (rightText.isNotEmpty())
