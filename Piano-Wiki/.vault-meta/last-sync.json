@@ -1,6 +1,6 @@
 {
-  "last_synced_commit": "495f377",
-  "last_synced_branch": "feat/sfz-assign-subpage",
-  "last_synced_at": "2026-12-01",
-  "note": "Synced through 495f377: SFZ library Assign / Import as Voices sub-pages."
+  "last_synced_commit": "e308b58",
+  "last_synced_branch": "feat/sfz-missing-red",
+  "last_synced_at": "2026-12-11",
+  "note": "Synced through e308b58: missing SFZ library file shown in red (PR #103); Opus reviewer rule."
 }

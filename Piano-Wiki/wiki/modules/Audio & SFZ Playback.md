@@ -66,7 +66,8 @@ The audio device drives `AudioHandler`'s callback. It pulls MIDI (live keyboard,
 > while `loadSfz` found no file and cleared the channel, and the notice said "No SFZ loaded for …", which read as
 > "nothing assigned". Now `SFZLibraryEntry::isFileMissing()` marks the row "(file missing)" (`sfzRowName`), and
 > `describeSfzSlot` appends " - file not found: <file>" (`SFZLibraryManager::getMissingSfzForStrip`). Fix for the user:
-> remove the entry and add the file again from its new folder.
+> remove the entry and add the file again from its new folder. Since 2026-12-04 such a row is also written in red
+> (`sfzRowInk` → `StageLcd::alertColour`: `lcdAlertInk` on the LCD, `lcdAlertLit` on a selected row).
 
 > [!key-insight] `onNoSfzForChannels` ships a bitmask, not a list
 > Detection happens on the **audio thread** (`audioDeviceIOCallbackWithContext`), where allocating is not allowed. So unmapped channels accumulate lock-free in a `std::atomic<int>` via `fetch_or(1 << ch)` (0-based bits), and the message thread claims the batch with `exchange(0)`. `MainComponent` unpacks the mask back into channel numbers.

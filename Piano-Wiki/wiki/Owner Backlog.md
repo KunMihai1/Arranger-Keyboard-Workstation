@@ -2,7 +2,7 @@
 type: meta
 title: "Owner Backlog"
 created: 2026-11-22
-updated: 2026-12-02
+updated: 2026-12-04
 tags:
   - meta
   - backlog
@@ -161,20 +161,31 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ❓ needs the owner's
   (not Pearl accordion); Sections editor v2 and the new Dust approved.
 
 ## 1c. New features (owner, 2026-12-02)
-- 🟡 **Drum kit for channel 10, per style** (`feat/drum-kit-sfz`): with the internal SFZ engine the drums were always
+- ✅ **Drum kit for channel 10, per style** (`feat/drum-kit-sfz`, merged in PR #101): with the internal SFZ engine the drums were always
   silent; now each style picks an SFZ kit (Voices › SFZ library › Assign… › Drum kit, or the drum strip's button).
   Built and tested (unit 6508 / arranger 770 / integration 130, all green); committed, **PR #101** open.
   Manual test plan `docs/superpowers/test-plans/2026-12-02-drum-kit-sfz.md`.
-- 🟡 **A MIDI song played through a style sounds wrong with SFZ** (owner, 2026-12-02: "really wrong", "no SFZ for
+- ✅ **A MIDI song played through a style sounds wrong with SFZ** (merged in PR #102) (owner, 2026-12-02: "really wrong", "no SFZ for
   Electric Guitar (clean)", "volume at 0, I still hear everything"). Fixed on `fix/track-playback-expression`: bends /
   expression / sustain now play, the fader reaches the SFZ engine, a moved SFZ file shows "(file missing)". Unit 6536 /
-  arranger 770 / integration 130 green, reviewed; **waiting for the owner's OK to commit**.
+  arranger 770 / integration 130 green, reviewed.
 - ⬜ **Voice track: the original singer with the MIDI** (owner, 2026-12-02). The app plays MIDI only (no audio-file
   playback anywhere in `Source/`), so a song's vocal line can only sound as notes on an instrument ("like a mosquito,
   no expression"). The owner's yt2midi tool already gives each song's separated voice (`vocals.wav`, lead + backing,
   same timeline as `song.mid`). Wanted: play that audio in sync with the MIDI playback (start / stop / position,
   follow tempo changes), with its own volume and mute so the owner can sing instead. Like a Korg Pa's audio player,
   but locked to the MIDI. Needs a spec and the owner's sign-off first.
+
+## 1d. Owner, 2026-12-04 (while away: "you do all the work")
+- ✅ **Reviewer agent is Opus, not Sonnet** (`AGENTS.md`, `CLAUDE.md`).
+- ✅ **A moved / deleted SFZ path shows in red** (`feat/sfz-missing-red`, merged in PR #103): the library row's text
+  uses `StageLcd::alertColour` (`sfzRowInk`). Unit 6542 / arranger 770 / integration 130 green, Opus-reviewed.
+  Not covered (owner's call): the drum strip's kit menu lists a missing kit plainly; a moved MIDI track file is
+  dropped on load instead of shown.
+- 🟡 **yt2midi song quality, fixed at the root for every song** (count-in missing, phantom clarinet / guitar in piano
+  pieces, wrong notes, pitch bends in classical, violin played as clarinet, guitar plucks lost / too much vibrato,
+  static, dynamics). Lives in WSL `~/yt2midi`, outside this repo; measured with its regression evaluation set
+  (`uv run yt2midi-eval`, asked for first). Per-track SFZ picking with instant listening is in the yt2midi UI.
 
 ## 2. Open engineering threads (from the wiki)
 - ✅ **Use-after-free: stop callbacks outlive their player** — fixed 2026-11-24 (owner signed off; liveness token +
