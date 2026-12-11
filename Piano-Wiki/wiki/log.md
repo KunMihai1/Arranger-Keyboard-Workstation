@@ -2,7 +2,7 @@
 type: meta
 title: "Operations Log"
 created: 2026-06-06
-updated: 2026-12-02
+updated: 2026-12-04
 tags:
   - meta
   - log
@@ -12,6 +12,25 @@ status: evergreen
 # Operations Log
 
 Append-only. Newest entries at the TOP. Never edit past entries.
+
+## 2026-12-11 — Missing SFZ file in red merged (PR #103)
+- `feat/sfz-missing-red` finished: rebuilt, unit 6542 / arranger 770 / integration 130 (+7 skipped), all 0 failures;
+  names check clean. Opus review: no code bugs; colours measured 4.92:1 (`lcdAlertInk` on `lcd`) and 6.36:1
+  (`lcdAlertLit` on `lcdInk`). Fixed: the 12-04 entry wrongly said tracks are not stored as paths.
+- Open (not in this change): the drum strip's kit menu (`MainComponentStage.cpp`, `getDrumKitChoices`) lists the same
+  entries without "(file missing)" or red; a moved MIDI track file is dropped silently on load (`IOHelper.cpp`,
+  `! parsedFile.isReadable`), so it cannot show in red either. Both need the owner's call.
+
+## 2026-12-04 — Missing SFZ file in red; reviewer is Opus (`feat/sfz-missing-red`)
+- Owner (away, "you do all the work"): "path no longer exists = show with red in the app"; "change the rule from sonnet
+  agent review to opus agent".
+- `sfzRowInk` → `StageLcd::alertColour` (`lcdAlertInk` on the LCD green, `lcdAlertLit` on a selected row), through a
+  `StageLcd::paintRow` overload with an explicit ink. Only the SFZ library row (the spec's place). Tracks are stored by
+  MIDI file path too (`TrackJsonKeys::filePath`), but an unreadable one is dropped on load, so there is no row to colour.
+- Test first in `test_voices_page.cpp` (didn't compile without `sfzRowInk`): missing row red, selected or not; present
+  row the LCD ink. Unit 6542 / 0 (+6), arranger 770 / 0, integration 130 / 0 (+7 skipped). Names check clean, app builds.
+- `AGENTS.md` / `CLAUDE.md`: the finishing review is an Opus subagent. Owner's yt2midi work the same day is outside this
+  repo (WSL `~/yt2midi`, its own evaluation set); see [[Owner Backlog]] §1d.
 
 ## 2026-12-02 — Track playback with the SFZ engine: expression, fader, missing files (`fix/track-playback-expression`)
 - Owner played a yt2midi `song.mid` through a style with the SFZ engine: "sounds really wrong", "no SFZ assigned to

@@ -7,7 +7,7 @@
 - **Skills:** use `superpowers:brainstorming` before new features, `superpowers:systematic-debugging`
   for any bug, `superpowers:test-driven-development` while implementing, and
   `superpowers:verification-before-completion` before claiming anything is done.
-- **Final review:** dispatch an `Agent` with `model: "sonnet"` (general-purpose) giving it the diff
+- **Final review:** dispatch an `Agent` with `model: "opus"` (general-purpose) giving it the diff
   range, the spec and what to check. Treat its report as claims to verify yourself — re-read the cited
   lines, reproduce where possible — before changing anything.
 - **Commits / PRs:** never add the `Co-Authored-By: Claude …` trailer or the

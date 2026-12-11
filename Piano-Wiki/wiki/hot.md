@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Hot Cache"
-updated: 2026-12-02T03:10:00
+updated: 2026-12-11T12:00:00
 tags:
   - meta
   - hot
@@ -11,17 +11,17 @@ status: evergreen
 # Recent Context
 
 ## Last Updated
-2026-12-02. Drum kit: PR #101. Track playback fix (`fix/track-playback-expression`, stacked, uncommitted): bends /
-CC11 / CC64 now play, the fader reaches the SFZ engine, moved SFZ files show "(file missing)". Owner's SFZs:
-`OneDrive/Desktop/SFZ/SFZ FILES`. Static `juce::String`
-from UTF-8 bytes asserts at launch (#99): keep `const char*` + `fromUTF8`. Screen shared: screenshot first.
-`docs/superpowers/` is **local only**. Detail in [[log]].
+2026-12-11. Missing / moved SFZ library file shows in **red** (`sfzRowInk`): merged, PR #103. Open, owner's call: the
+drum strip's kit menu shows a missing kit plainly; a moved MIDI track file is dropped on load. Reviewer rule: **Opus**.
+yt2midi lives in WSL `~/yt2midi` (not this repo; eval set `uv run yt2midi-eval`). Static `juce::String` from UTF-8
+bytes asserts at launch (#99): keep `const char*` + `fromUTF8`. Screen shared: screenshot first. `docs/superpowers/`
+is **local only**. Detail in [[log]].
 
 ## Working rules (from `AGENTS.md`)
 Spec → failing test → code. Root cause and a measurement before any fix; only proven problems;
 minimal diff. **No AI attribution** in commits or PRs; no secrets, local files stay git-ignored, never read the
 owner's env. UI redesign: commit / push / PR / merge without asking (owner, 2026-11-24); other work asks first.
-Before finishing: Sonnet reviewer, then verify each of its claims yourself.
+Before finishing: Opus reviewer (owner, 2026-12-04), then verify each of its claims yourself.
 
 ## Key Facts
 - JUCE 8.0.13 **sample-based** arranger keyboard (SFZ, no oscillators). [[Keyboard & Main UI]]
@@ -32,7 +32,7 @@ Before finishing: Sonnet reviewer, then verify each of its claims yourself.
 - **`NoteLayer` draws on the GL render thread without the message lock**; motion in pure
   `NoteField`. Hiding it detaches the GL context. [[GL Overlay Rendering]].
 - Tests live in `ci/Tests.jucer`; exit code = failures, also check the `TOTAL` line.
-  Current: **unit 6536, arranger 770, integration 130 (+7 skipped), display 14**. Screen: 125 %.
+  Current: **unit 6542, arranger 770, integration 130 (+7 skipped), display 14**. Screen: 125 %.
 - Visual checks: screenshot/click the app's window by process id ; boards: `specs/assets/…/render/render.sh`.
 
 ## Build / Test
@@ -48,8 +48,8 @@ Before finishing: Sonnet reviewer, then verify each of its claims yourself.
 Full task list with states: [[Owner Backlog]].
 - 🟡 **UI redesign** (spec `docs/superpowers/specs/2026-11-23-ui-redesign-design.md` + part 2): every page done; owner:
   same look on every resolution, agent checks the running app **1:1** against the boards before finishing.
-- 🟡 **Drum kit SFZ** PR #101 (manual plan `docs/superpowers/test-plans/2026-12-02-drum-kit-sfz.md`).
-- 🟡 Track playback fix: reviewed, awaits owner's OK to commit. ⬜ Voice track: [[Owner Backlog]] §1c.
+- ✅ Drum kit SFZ (#101), track playback expression (#102), red missing SFZ (#103).
+- ⬜ Voice track: [[Owner Backlog]] §1c.
 - ✅ Assignable triggers (owner to try on a hardware keyboard); SFZ Assign / Import sub-pages; arranger channels.
 - ⬜ Device changes while playing (needs a second device).
 - Ponytail skills installed user-wide (owner: "use ponytail for anything"); repo rules win where they differ.
